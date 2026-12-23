@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Bloody Awards 2026 - Panel de control</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@800;900&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--negro:#0D0D0D;--neon:#FF007F;--rosa:#FFB3D1;--rosa2:#FF6FB0;--blanco:#fff;--card:#161616;--card2:#1d1d1d;--borde:#2c2c2c;--tenue:#9b9b9b;--ok:#3ddc84;--mal:#ff4d4d;--esp:#ffc04d}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--negro);color:var(--blanco);font-family:Montserrat,Arial,sans-serif;font-size:14px}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--rosa)}
+.app{display:grid;grid-template-columns:200px 1fr 380px;grid-template-rows:58px 1fr;height:100vh}
+header{grid-column:1/-1;display:flex;align-items:center;gap:16px;padding:0 18px;border-bottom:1px solid var(--borde);background:#111}
+.logo{font-family:Cinzel,serif;font-weight:900;letter-spacing:.14em;font-size:17px;white-space:nowrap}
+.logo span{color:var(--neon)}
+.sala{padding:4px 10px;font-weight:800;font-size:11px;letter-spacing:.16em;border:1px solid}
+.sala.envivo{color:#fff;background:var(--neon);border-color:var(--neon)}
+.sala.ensayo{color:var(--esp);border-color:var(--esp)}
+.sala.local{color:var(--rosa);border-color:var(--rosa)}
+.estados{display:flex;gap:14px;margin-left:auto;align-items:center}
+.est{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--tenue);font-weight:600}
+.punto{width:9px;height:9px;border-radius:50%;background:#555}
+.punto.ok{background:var(--ok);box-shadow:0 0 8px var(--ok)}.punto.mal{background:var(--mal)}.punto.espera{background:var(--esp)}
+nav{border-right:1px solid var(--borde);padding:12px 10px;display:flex;flex-direction:column;gap:4px;background:#101010;overflow:auto}
+nav button{display:flex;justify-content:space-between;align-items:center;text-align:left;background:none;border:1px solid transparent;padding:11px 12px;cursor:pointer;font-weight:700;color:#ddd;border-radius:6px}
+nav button:hover{background:var(--card)}
+nav button.on{background:var(--card2);border-color:var(--neon);color:#fff}
+nav button kbd{font-size:10px;color:var(--tenue);font-family:inherit}
+nav .sep{height:1px;background:var(--borde);margin:8px 4px}
+main{overflow:auto;padding:20px 24px 80px}
+aside{border-left:1px solid var(--borde);background:#101010;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:12px}
+h2{font-family:Cinzel,serif;font-weight:900;letter-spacing:.08em;margin:0 0 4px;font-size:24px}
+h3{margin:0 0 10px;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--rosa)}
+.sub{color:var(--tenue);margin:0 0 18px;line-height:1.5}
+.card{background:var(--card);border:1px solid var(--borde);border-radius:10px;padding:16px;margin-bottom:14px}
+.fila{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.fila+.fila{margin-top:10px}
+.col{display:flex;flex-direction:column;gap:6px;flex:1;min-width:160px}
+label.l{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--tenue)}
+input[type=text],input[type=number],input[type=password],input[type=email],input[type=url],select,textarea{background:#0f0f0f;border:1px solid var(--borde);border-radius:6px;padding:9px 11px;width:100%;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--neon)}
+textarea{min-height:90px;resize:vertical;line-height:1.45}
+input[type=checkbox]{accent-color:var(--neon);width:16px;height:16px}
+.check{display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600}
+.btn{background:var(--card2);border:1px solid #3a3a3a;border-radius:6px;padding:9px 14px;cursor:pointer;font-weight:700;white-space:nowrap;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--rosa)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.prim{background:var(--neon);border-color:var(--neon);color:#fff}
+.btn.prim:hover{background:#ff2a93}
+.btn.sec{border-color:var(--rosa);color:var(--rosa)}
+.btn.peligro{border-color:var(--mal);color:var(--mal)}
+.btn.peligro.armado{background:var(--mal);color:#fff}
+.btn.grande{padding:14px 18px;font-size:15px}
+.btn.chico{padding:5px 9px;font-size:12px}
+.btn.activo{outline:2px solid #fff;outline-offset:1px}
+.chip{display:inline-block;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.06em;border:1px solid var(--borde);color:var(--tenue)}
+.chip.vivo{background:var(--neon);color:#fff;border-color:var(--neon)}
+.chip.ok{color:var(--ok);border-color:var(--ok)}
+.chip.esp{color:var(--esp);border-color:var(--esp)}
+.dos{display:grid;grid-template-columns:330px 1fr;gap:16px;align-items:start}
+.lista{display:flex;flex-direction:column;gap:6px}
+.item{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--card2);border:1px solid var(--borde);border-radius:8px;cursor:pointer}
+.item:hover{border-color:#555}
+.item.sel{border-color:var(--rosa)}
+.item.envivo{border-color:var(--neon);box-shadow:inset 3px 0 0 var(--neon)}
+.item .num{font-family:Cinzel,serif;font-weight:900;color:var(--neon);width:28px;flex:none}
+.item .nom{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .mini{display:flex;gap:4px;flex:none}
+.pasos{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.pasos .btn{padding:14px 8px;white-space:normal;line-height:1.25}
+.nota{font-size:12px;color:var(--tenue);line-height:1.5;margin:8px 0 0}
+.aviso{padding:10px 12px;border:1px solid var(--esp);color:var(--esp);border-radius:6px;font-size:13px;margin-bottom:12px;line-height:1.45}
+table{width:100%;border-collapse:collapse}
+td,th{padding:7px 8px;border-bottom:1px solid var(--borde);text-align:left;font-size:13px;vertical-align:middle}
+th{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--tenue)}
+.barra{height:8px;background:#222;border-radius:4px;overflow:hidden;min-width:120px}
+.barra i{display:block;height:100%;background:linear-gradient(90deg,var(--neon),var(--rosa))}
+.rejilla-globos{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+.rejilla-globos button{aspect-ratio:1;border-radius:50% 50% 46% 46%;border:2px solid var(--neon);background:radial-gradient(circle at 35% 30%,#FFD6E6,#FF6FB0 45%,#FF007F);color:#fff;font-family:Cinzel,serif;font-weight:900;font-size:20px;cursor:pointer;text-shadow:0 1px 3px #000}
+.rejilla-globos button.rev{background:#1a1a1a;border-style:dashed;border-color:#444;color:#666;font-size:13px;cursor:default;text-shadow:none}
+.rejilla-globos button .pr{display:block;font-family:Montserrat;font-size:9px;font-weight:700;color:var(--rosa);line-height:1.1;padding:0 4px;overflow:hidden;max-height:3.3em}
+.chatlog{height:420px;overflow:auto;background:#0b0b0b;border:1px solid var(--borde);border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.5}
+.chatlog .m b{font-weight:800}
+.marca-chat{margin-left:8px;font-size:10px;font-weight:800;letter-spacing:.08em;padding:1px 6px;border-radius:4px;background:var(--neon);color:#fff}
+.marca-chat.rep{background:#444}
+/* Columna derecha */
+.pantalla{background:var(--card);border:1px solid var(--neon);border-radius:10px;padding:14px}
+.pantalla .et{font-size:11px;font-weight:800;letter-spacing:.2em;color:var(--neon)}
+.pantalla .que{font-family:Cinzel,serif;font-weight:900;font-size:20px;margin:6px 0 4px;line-height:1.15;word-break:break-word}
+.pantalla .det{color:var(--rosa);font-weight:600;line-height:1.45;font-size:13px}
+.preview{position:relative;width:100%;aspect-ratio:16/9;background:#000 repeating-conic-gradient(#151515 0 25%,#0d0d0d 0 50%) 0 0/20px 20px;border:1px solid var(--borde);border-radius:8px;overflow:hidden}
+.preview iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
+.siguiente{width:100%;padding:16px;font-size:15px}
+.atajos{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.registro{font-size:12px;color:var(--tenue);line-height:1.6;max-height:180px;overflow:auto}
+.registro div{border-bottom:1px solid #1b1b1b}
+.panico{background:var(--mal);border-color:var(--mal);color:#fff}
+.login{position:fixed;inset:0;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;z-index:100}
+.login form{background:var(--card);border:1px solid var(--neon);border-radius:12px;padding:28px;width:360px;display:flex;flex-direction:column;gap:12px}
+.login h2{text-align:center}
+.error{color:var(--mal);font-size:13px;min-height:18px;margin:0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,120px);background:#fff;color:var(--negro);padding:12px 20px;border-radius:8px;font-weight:700;transition:transform .25s;z-index:120;max-width:80vw}
+.toast.ver{transform:translate(-50%,0)}
+pre{background:#0b0b0b;border:1px solid var(--borde);border-radius:6px;padding:10px;font-size:12px;overflow:auto;max-height:300px}
+code{background:#0b0b0b;padding:2px 6px;border-radius:4px;font-size:12px}
+.secreto{filter:blur(6px);transition:filter .2s}.secreto:hover{filter:none}
+@media (max-width:1300px){.app{grid-template-columns:170px 1fr 320px}.dos{grid-template-columns:1fr}.pasos{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="logo">BLOODY <span>AWARDS</span> 2026</div>
+    <span class="sala" id="sala"></span>
+    <div class="estados">
+      <div class="est"><span class="punto" id="pFire"></span><span id="tFire">Base de datos</span></div>
+      <div class="est"><span class="punto" id="pChat"></span><span id="tChat">Chat apagado</span></div>
+      <button class="btn chico" id="btnChat">Conectar chat</button>
+      <button class="btn chico panico" id="btnPanico" title="Tecla P">PÁNICO</button>
+    </div>
+  </header>
+  <nav id="nav">
+    <button data-tab="vivo" class="on">En vivo <kbd>1</kbd></button>
+    <button data-tab="cat">Categorías <kbd>2</kbd></button>
+    <button data-tab="vid">Videos y clips <kbd>3</kbd></button>
+    <button data-tab="vot">Votaciones <kbd>4</kbd></button>
+    <button data-tab="glo">Globos <kbd>5</kbd></button>
+    <button data-tab="rul">Ruleta <kbd>6</kbd></button>
+    <button data-tab="adi">Trivia y pinturillo <kbd>7</kbd></button>
+    <div class="sep"></div>
+    <button data-tab="chat">Chat <kbd>8</kbd></button>
+    <button data-tab="aj">Ajustes <kbd>9</kbd></button>
+  </nav>
+  <main id="main"></main>
+  <aside>
+    <div class="pantalla"><div class="et">EN PANTALLA AHORA</div><div class="que" id="sQue">-</div><div class="det" id="sDet"></div></div>
+    <div class="preview"><iframe id="preview" title="Vista previa del overlay"></iframe></div>
+    <button class="btn prim siguiente" id="btnSig">Siguiente paso</button>
+    <div class="atajos">
+      <button class="btn chico" data-rapido="inicio">Inicio</button>
+      <button class="btn chico" data-rapido="pausa">Pausa</button>
+      <button class="btn chico" data-rapido="limpio">Limpio</button>
+      <button class="btn chico" data-rapido="volver">Volver</button>
+      <button class="btn chico" data-rapido="creditos">Créditos</button>
+      <button class="btn chico" data-rapido="lt">Lower third</button>
+    </div>
+    <div class="card" style="margin:0"><h3>Registro</h3><div class="registro" id="registro"></div></div>
+    <p class="nota" style="margin:0">Atajos: <b>Espacio</b> siguiente paso · <b>P</b> pánico · <b>1-9</b> pestañas. No funcionan mientras escribes.</p>
+  </aside>
+</div>
+
+<div class="login" id="login" hidden>
+  <form id="formLogin">
+    <h2>Panel Bloody Awards</h2>
+    <p class="nota" style="margin:0;text-align:center">Usa la misma cuenta de tu panel de BLOODSITAX.</p>
+    <input type="email" id="correo" placeholder="Correo" autocomplete="username" required>
+    <input type="password" id="clave" placeholder="Contraseña" autocomplete="current-password" required>
+    <p class="error" id="errorLogin"></p>
+    <button class="btn prim" type="submit">Entrar</button>
+  </form>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="nucleo.js"></script>
+<script>
+/* =====================================================================
+   Estado del panel
+   priv/* : solo tú lo lees (ganadores, premios de globos, respuestas)
+   pub/*  : lo lee el overlay (solo lo que se muestra en pantalla)
+   ===================================================================== */
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const SECCIONES = ['categorias', 'videos', 'votos', 'globos', 'ruleta', 'adivina', 'vivo'];
+const CATS_INICIALES = ['LOS MEJORES MADRUGADORES', 'LOS MEJORES VIPS', 'REYES DE RACHA', 'EL MÁS GRACIOSO', 'EL MÁS CREATIVO', 'EL MÁS BESTIA', 'LOS MÁS FIELES', 'EL MÁS SABOTEADOR', 'BUILDS PECULIARES', 'LA MÁS BONITA', 'EL MEJOR GAAAA', 'LAS MEJORES BIENVENIDAS', 'EL MÁS ANÓNIMO', 'EL MEJOR RAIDER', 'EL MÁS ASUSTADOR', 'EL MEJOR SACRIFICIO', 'EL MÁS LIGADOR', 'BEST MODS', 'MENCIÓN HONROSA'];
+const INICIAL = {
+  categorias: CATS_INICIALES.map(n => ({ id:uid(), nombre:n, desc:'', presenta:'', premio:'', nominados:'', ganadores:'', mostrarNom:true, unoPorUno:true, vivo:{ fase:'', rev:0 } })),
+  videos: [{ id:uid(), titulo:'Cold open', sub:'Lo mejor del año', url:'videos/cold-open.mp4', vol:100, alTerminar:'congelar', mostrarTitulo:false }],
+  votos: { lista:[{ id:uid(), sobre:'Votación del público', pregunta:'CLIP DEL AÑO', opciones:[{ txt:'Clip 1', img:'', video:'' }, { txt:'Clip 2', img:'', video:'' }, { txt:'Clip 3', img:'', video:'' }], permitirCambio:false, quien:'todos', duracion:90 }], sel:null },
+  globos: { total:20, premios:'3x Recarga Steam $5\n2x Recarga Steam $10\n4x Juego random de Steam\n1x DLC a elección\n*1x Juego a elección (globo especial)', relleno:'Abrazo virtual de BLOODSITAX', asign:null, cola:[], entregas:[], titulo:'Elige tu globo', sobre:'Premios sorpresa' },
+  ruleta: { texto:'', titulo:'Sorteo final', sobre:'Ruleta', quitar:true, palabra:'!participo', inscripcion:false, rot:0, hist:[], pendienteQuitar:null },
+  adivina: { items:[
+    { id:uid(), modo:'trivia', sobre:'Trivia Dead by Daylight', titulo:'¿Quién es este killer?', pregunta:'Escribe su nombre en el chat', respuestas:'Ghostface | ghost face', img:'', efecto:'silueta', zoom:7, zx:50, zy:40, tiempo:45, puntos:3 },
+    { id:uid(), modo:'pinturillo', sobre:'Pinturillo', titulo:'¿Qué está dibujando?', pregunta:'', respuestas:'murcielago', img:'', efecto:'normal', zoom:7, zx:50, zy:50, tiempo:90, puntos:2 }
+  ], tolerancia:true, frase:true, ranking:{}, sel:null },
+  vivo: { titulo:{ sobre:'BIENVENIDOS', titulo:'BLOODY AWARDS 2026', sub:'La premiación de la comunidad', estilo:'' }, lt:{ titulo:'Genry', sub:'Host · BLOODSITAX' }, cuentaMin:10, cuentaTexto:'EL EVENTO COMIENZA EN', creditosDur:70, bots:'nightbot\nstreamelements\nstreamlabs\nmoobot\nfossabot\nwizebot\nsery_bot\nbotrixoficial\nkofistreambot\nsoundalerts' }
+};
+const AJ_INICIAL = { evento:'BLOODY AWARDS', anio:'2026', efectos:1, sonido:true, volumen:.6, imgInicio:'assets/inicio.jpg' };
+let P = clonar(INICIAL), AJ = clonar(AJ_INICIAL);
+let ESCENA = null, ANTERIOR = null, PUB_GLOBOS = null, LT = null;
+let tab = 'vivo', catSel = null, vidDur = {};
+const escritoLocal = {};
+
+/* ---------- Guardado con antirrebote ---------- */
+const temporizadores = {};
+function guardar(sec){ escritoLocal[sec] = Date.now(); clearTimeout(temporizadores[sec]); temporizadores[sec] = setTimeout(() => DB.set('priv/' + sec, P[sec]).catch(e => toast('No se pudo guardar: ' + e.message)), 350); }
+function guardarAj(){ escritoLocal.aj = Date.now(); clearTimeout(temporizadores.aj); temporizadores.aj = setTimeout(() => DB.set('pub/aj', AJ).catch(e => toast('No se pudo guardar: ' + e.message)), 300); }
+function mostrar(escena, registrar = true){
+  escena = Object.assign({}, escena, { t:DB.ahora() });
+  if(ESCENA && ESCENA.tipo !== 'video' && ESCENA.tipo !== 'pausa' && (!escena.clave || escena.clave !== ESCENA.clave)) ANTERIOR = ESCENA;
+  ESCENA = escena; pintarEstado();
+  if(registrar) log('En pantalla: ' + nombreEscena(escena));
+  return DB.set('pub/escena', escena).catch(e => toast('No se pudo enviar al overlay: ' + e.message));
+}
+
+/* ---------- Utilidades de interfaz ---------- */
+let toastT;
+function toast(m){ const t = $('#toast'); t.textContent = m; t.classList.add('ver'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('ver'), 2600); }
+function log(m){ const r = $('#registro'), d = document.createElement('div'), h = new Date(); d.textContent = `${String(h.getHours()).padStart(2, '0')}:${String(h.getMinutes()).padStart(2, '0')}:${String(h.getSeconds()).padStart(2, '0')}  ${m}`; r.prepend(d); while(r.children.length > 80) r.lastChild.remove(); }
+// Botón de confirmación sin ventanas emergentes: primer clic arma, segundo ejecuta
+function confirmar(btn, fn, texto = 'Confirmar'){
+  if(btn.classList.contains('armado')){ btn.classList.remove('armado'); btn.textContent = btn.dataset.orig; clearTimeout(btn._t); fn(); return; }
+  btn.dataset.orig = btn.textContent; btn.classList.add('armado'); btn.textContent = texto;
+  btn._t = setTimeout(() => { btn.classList.remove('armado'); btn.textContent = btn.dataset.orig; }, 3500);
+}
+function lineas(t){ return String(t || '').split('\n').map(s => s.trim()).filter(Boolean); }
+function lev(a, b){ if(a === b) return 0; const m = a.length, n = b.length; if(!m || !n) return m || n; let prev = Array.from({ length:n + 1 }, (_, j) => j); for(let i = 1; i <= m; i++){ const cur = [i]; for(let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = cur; } return prev[n]; }
+function descargar(nombre, texto){ const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([texto], { type:'application/json' })); a.download = nombre; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
+function copiar(t, ok = 'Copiado'){ (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast(ok), () => toast('No se pudo copiar')); }
+const segs = s => { s = Math.max(0, Math.round(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+
+/* =====================================================================
+   CATEGORÍAS
+   ===================================================================== */
+// "Nombre | nota | url de imagen" por línea
+function parsePersonas(t){ return lineas(t).map(l => { const [n, nota, img] = l.split('|').map(s => (s || '').trim()); return { n, nota:nota || '', img:img || '' }; }).filter(p => p.n); }
+function ganadoresDe(c){
+  const noms = parsePersonas(c.nominados), mapa = new Map(noms.map(p => [normalizar(p.n), p]));
+  return parsePersonas(c.ganadores).map(g => { const nom = mapa.get(normalizar(g.n)); return { n:g.n, nota:g.nota || (nom && nom.nota) || '', img:g.img || (nom && nom.img) || '' }; });
+}
+function estadoCat(c){ const g = ganadoresDe(c).length, v = c.vivo || {}; if(!v.fase) return { t:'Pendiente', cl:'' }; if(v.fase === 'ganadores' && v.rev >= g) return { t:'Revelada', cl:'ok' }; return { t:'En curso', cl:'esp' }; }
+function payloadCat(c){
+  const i = P.categorias.indexOf(c), v = c.vivo || { fase:'titulo', rev:0 }, gan = ganadoresDe(c);
+  return { tipo:'categoria', clave:'cat:' + c.id, catId:c.id, num:i + 1, total:P.categorias.length, nombre:c.nombre, desc:c.desc, presenta:c.presenta, premio:c.premio,
+    fase:v.fase || 'titulo', nominados:v.fase === 'titulo' ? [] : parsePersonas(c.nominados), ganadores:v.fase === 'ganadores' ? gan.slice(0, v.rev) : [], totalGanadores:gan.length };
+}
+function catEnPantalla(){ return ESCENA && ESCENA.tipo === 'categoria' ? P.categorias.find(c => c.id === ESCENA.catId) : null; }
+function catAccion(c, acc){
+  const gan = ganadoresDe(c); c.vivo = c.vivo || { fase:'', rev:0 };
+  if(acc === 'titulo'){ c.vivo = { fase:'titulo', rev:0 }; }
+  else if(acc === 'nominados'){ if(!parsePersonas(c.nominados).length) return toast('Esta categoría no tiene nominados'); c.vivo = { fase:'nominados', rev:0 }; }
+  else if(acc === 'uno'){ if(!gan.length) return toast('Escribe al menos un ganador'); c.vivo = { fase:'ganadores', rev:Math.min(gan.length, (c.vivo.fase === 'ganadores' ? c.vivo.rev : 0) + 1) }; }
+  else if(acc === 'todos'){ if(!gan.length) return toast('Escribe al menos un ganador'); c.vivo = { fase:'ganadores', rev:gan.length }; }
+  else if(acc === 'reiniciar'){ c.vivo = { fase:'', rev:0 }; guardar('categorias'); pintar(); return; }
+  guardar('categorias');
+  mostrar(payloadCat(c), false);
+  log(`${c.nombre}: ${acc === 'titulo' ? 'título' : acc === 'nominados' ? 'nominados' : `ganadores ${c.vivo.rev}/${gan.length}`}`);
+  if(tab === 'cat') pintar();
+}
+// Lo que hace "Siguiente paso" con una categoría
+function pasoCat(c){
+  const v = c.vivo || {}, gan = ganadoresDe(c), noms = parsePersonas(c.nominados);
+  if(!v.fase) return { t:'Mostrar título', fn:() => catAccion(c, 'titulo') };
+  if(v.fase === 'titulo' && noms.length && c.mostrarNom !== false) return { t:'Mostrar nominados', fn:() => catAccion(c, 'nominados') };
+  if((v.fase === 'titulo' || v.fase === 'nominados') && gan.length) return { t:c.unoPorUno !== false && gan.length > 1 ? `Revelar ganador 1 de ${gan.length}` : (gan.length > 1 ? 'Revelar ganadores' : 'Revelar ganador'), fn:() => catAccion(c, c.unoPorUno !== false ? 'uno' : 'todos') };
+  if(v.fase === 'ganadores' && v.rev < gan.length) return { t:`Revelar ganador ${v.rev + 1} de ${gan.length}`, fn:() => catAccion(c, 'uno') };
+  const i = P.categorias.indexOf(c), sig = P.categorias.slice(i + 1).find(x => !(x.vivo && x.vivo.fase));
+  if(sig) return { t:'Siguiente: ' + sig.nombre, fn:() => { catSel = sig.id; catAccion(sig, 'titulo'); } };
+  return { t:'Mostrar créditos', fn:() => rapido('creditos') };
+}
+function enviarAGlobos(c){
+  const g = ganadoresDe(c); if(!g.length) return toast('No hay ganadores en esta categoría');
+  let n = 0; g.forEach(p => { if(!P.globos.cola.some(x => normalizar(x.n) === normalizar(p.n) && x.cat === c.nombre)){ P.globos.cola.push({ id:uid(), n:p.n, cat:c.nombre, hecho:false }); n++; } });
+  guardar('globos'); toast(`${n} ganador${n === 1 ? '' : 'es'} enviado${n === 1 ? '' : 's'} a la cola de globos`);
+}
+async function avataresTwitch(c){
+  const lin = lineas(c.nominados); let cambiados = 0;
+  toast('Buscando avatares de Twitch...');
+  for(let i = 0; i < lin.length; i++){
+    const partes = lin[i].split('|').map(s => s.trim()); if(partes[2]) continue;
+    const login = partes[0].replace(/^@/, '');
+    if(!/^[a-zA-Z0-9_]{3,25}$/.test(login)) continue;
+    try{ const r = await fetch('https://decapi.me/twitch/avatar/' + encodeURIComponent(login)); const t = (await r.text()).trim(); if(r.ok && /^https:\/\//.test(t)){ partes[1] = partes[1] || ''; partes[2] = t; lin[i] = partes.join(' | '); cambiados++; } }catch{}
+  }
+  c.nominados = lin.join('\n'); guardar('categorias'); pintar(); toast(`${cambiados} avatar${cambiados === 1 ? '' : 'es'} encontrado${cambiados === 1 ? '' : 's'}`);
+}
+function controlCat(c){
+  const enP = catEnPantalla(), noms = parsePersonas(c.nominados), gan = ganadoresDe(c), v = c.vivo || {}, viva = enP && enP.id === c.id;
+  return `<div class="card" id="catControl" style="border-color:${viva ? 'var(--neon)' : 'var(--borde)'}">
+        <h3>Control en vivo ${viva ? '<span class="chip vivo">EN PANTALLA</span>' : ''}</h3>
+        <div class="pasos">
+          <button class="btn ${viva && v.fase === 'titulo' ? 'activo' : ''}" data-acc="catTitulo">1. Mostrar título</button>
+          <button class="btn ${viva && v.fase === 'nominados' ? 'activo' : ''}" data-acc="catNominados" ${noms.length ? '' : 'disabled'}>2. Mostrar nominados (${noms.length})</button>
+          <button class="btn prim" data-acc="catUno" ${gan.length ? '' : 'disabled'}>3. Revelar siguiente ganador (${v.fase === 'ganadores' ? v.rev : 0}/${gan.length})</button>
+          <button class="btn sec" data-acc="catTodos" ${gan.length ? '' : 'disabled'}>Revelar todos</button>
+        </div>
+        <div class="fila"><button class="btn" data-acc="catGlobos" ${gan.length ? '' : 'disabled'}>Enviar ganadores a la cola de globos</button><button class="btn" data-acc="catReiniciar">Marcar como pendiente</button><button class="btn" data-acc="catSiguiente">Siguiente categoría</button></div>
+      </div>`;
+}
+function vistaCategorias(){
+  const cats = P.categorias, enP = catEnPantalla();
+  if(!catSel || !cats.find(c => c.id === catSel)) catSel = (enP || cats[0] || {}).id;
+  const c = cats.find(x => x.id === catSel);
+  const noms = c ? parsePersonas(c.nominados) : [], gan = c ? ganadoresDe(c) : [], v = (c && c.vivo) || {};
+  return `<h2>Categorías</h2><p class="sub">El overlay muestra primero solo el título; los ganadores aparecen cuando tú los revelas. Los ganadores nunca se envían al overlay antes de tiempo.</p>
+  <div class="dos">
+    <div>
+      <div class="lista">${cats.map((x, i) => { const e = estadoCat(x), viva = enP && enP.id === x.id; return `<div class="item ${x.id === catSel ? 'sel' : ''} ${viva ? 'envivo' : ''}" data-acc="catSel" data-id="${x.id}"><span class="num">${String(i + 1).padStart(2, '0')}</span><span class="nom">${esc(x.nombre || 'Sin nombre')}</span>${viva ? '<span class="chip vivo">EN PANTALLA</span>' : `<span class="chip ${e.cl}">${e.t}</span>`}</div>`; }).join('')}</div>
+      <div class="fila" style="margin-top:12px"><button class="btn" data-acc="catNueva">Agregar categoría</button></div>
+    </div>
+    <div>${c ? `${controlCat(c)}
+      <div class="card"><h3>Datos de la categoría</h3>
+        <div class="fila"><div class="col" style="flex:2"><label class="l">Nombre</label><input type="text" data-c="nombre" value="${esc(c.nombre)}"></div></div>
+        <div class="fila"><div class="col"><label class="l">Descripción (opcional)</label><input type="text" data-c="desc" value="${esc(c.desc)}" placeholder="Para quien siempre está a primera hora en el stream"></div></div>
+        <div class="fila"><div class="col"><label class="l">Presentado por (opcional)</label><input type="text" data-c="presenta" value="${esc(c.presenta)}" placeholder="Un mod, un amigo o una parodia de patrocinador"></div><div class="col"><label class="l">Texto de premio (opcional)</label><input type="text" data-c="premio" value="${esc(c.premio)}" placeholder="Vacío si el premio sale del globo"></div></div>
+        <div class="fila"><div class="col"><label class="l">Nominados: uno por línea · nombre | nota | url de imagen</label><textarea data-c="nominados" rows="6" placeholder="Kizashi_saya | 312 raids | https://...">${esc(c.nominados)}</textarea></div>
+        <div class="col"><label class="l">Ganadores: uno por línea (en el orden en que se revelan)</label><textarea data-c="ganadores" rows="6" class="secreto" placeholder="Si coincide con un nominado, usa su foto y su nota">${esc(c.ganadores)}</textarea></div></div>
+        <div class="fila"><label class="check"><input type="checkbox" data-c="mostrarNom" ${c.mostrarNom !== false ? 'checked' : ''}> Mostrar nominados antes de revelar</label><label class="check"><input type="checkbox" data-c="unoPorUno" ${c.unoPorUno !== false ? 'checked' : ''}> Revelar ganadores uno por uno</label></div>
+        <div class="fila"><button class="btn chico" data-acc="catAvatares">Buscar avatares de Twitch de los nominados</button><button class="btn chico" data-acc="catSubir">Subir</button><button class="btn chico" data-acc="catBajar">Bajar</button><button class="btn chico peligro" data-acc="catBorrar">Borrar categoría</button></div>
+        <p class="nota">La columna de ganadores se ve borrosa hasta que pasas el mouse, por si el panel sale en cámara. ${gan.length ? `Ganadores: ${gan.length}.` : ''}</p>
+      </div>` : '<div class="card">Agrega una categoría para empezar.</div>'}
+    </div>
+  </div>`;
+}
+
+/* =====================================================================
+   VIDEOS
+   ===================================================================== */
+function duracionVideo(url){ return new Promise(ok => { const v = document.createElement('video'); v.preload = 'metadata'; v.muted = true; let listo = false; v.onloadedmetadata = () => { listo = true; ok(v.duration); }; v.onerror = () => ok(null); v.src = url; setTimeout(() => { if(!listo) ok(null); }, 9000); }); }
+async function medirVideos(){ for(const v of P.videos){ if(!v.url || vidDur[v.url] !== undefined) continue; vidDur[v.url] = 'midiendo'; const d = await duracionVideo(v.url); vidDur[v.url] = d; if(tab === 'vid') pintar(); } }
+function reproducir(v, extra){ mostrar({ tipo:'video', clave:'video:' + v.id + ':' + Date.now(), vidId:v.id, url:v.url, titulo:v.titulo, sub:v.sub, vol:(v.vol ?? 100) / 100, alTerminar:v.alTerminar || 'congelar', mostrarTitulo:v.mostrarTitulo !== false, t0:DB.ahora(), dur:typeof vidDur[v.url] === 'number' ? vidDur[v.url] : null, ...(extra || {}) }); }
+function vistaVideos(){
+  return `<h2>Videos y clips</h2><p class="sub">Sube los MP4 a la carpeta <code>videos/</code> del repo y escribe la ruta (por ejemplo <code>videos/clip-1.mp4</code>), o pega un link directo a un MP4. Si el overlay se recarga a mitad de un video, retoma donde iba.</p>
+  <div class="card"><table><thead><tr><th>Título</th><th>Archivo o URL</th><th>Duración</th><th>Volumen</th><th>Al terminar</th><th></th></tr></thead><tbody>
+  ${P.videos.map(v => { const d = vidDur[v.url], viva = ESCENA && ESCENA.vidId === v.id; return `<tr data-id="${v.id}" style="${viva ? 'background:rgba(255,0,127,.12)' : ''}">
+    <td><input type="text" data-v="titulo" value="${esc(v.titulo)}"><input type="text" data-v="sub" value="${esc(v.sub || '')}" placeholder="Subtítulo (opcional)" style="margin-top:4px"></td>
+    <td><input type="text" data-v="url" value="${esc(v.url)}"><label class="check" style="margin-top:6px;font-size:12px"><input type="checkbox" data-v="mostrarTitulo" ${v.mostrarTitulo !== false ? 'checked' : ''}> Mostrar título al inicio</label></td>
+    <td>${d === 'midiendo' ? '...' : typeof d === 'number' ? segs(d) : d === null ? '<span class="chip esp">No carga</span>' : '-'}</td>
+    <td style="width:110px"><input type="number" min="0" max="100" data-v="vol" value="${v.vol ?? 100}"></td>
+    <td style="width:150px"><select data-v="alTerminar"><option value="congelar" ${v.alTerminar !== 'negro' ? 'selected' : ''}>Quedarse en el último cuadro</option><option value="negro" ${v.alTerminar === 'negro' ? 'selected' : ''}>Fundido a negro</option></select></td>
+    <td style="white-space:nowrap"><button class="btn prim chico" data-acc="vidPlay">${viva ? 'Reiniciar' : 'Reproducir'}</button> <button class="btn chico" data-acc="vidBorrar">Borrar</button></td></tr>`; }).join('')}
+  </tbody></table>
+  <div class="fila" style="margin-top:12px"><button class="btn" data-acc="vidNuevo">Agregar video</button><button class="btn" data-acc="vidMedir">Revisar que carguen</button>${ESCENA && ESCENA.tipo === 'video' ? '<button class="btn sec" data-acc="vidPausa">Pausar / seguir</button><button class="btn" data-acc="vidVolver">Detener y volver a la escena anterior</button>' : ''}</div></div>
+  <div class="card"><h3>Formato recomendado</h3><p class="nota" style="margin:0">MP4 H.264, 1920x1080 a 30 fps, 6-8 Mbps (30 segundos pesan unos 25 MB). Cada archivo debe pesar menos de 100 MB para GitHub. Para convertir con ffmpeg:<br><code>ffmpeg -i entrada.mp4 -c:v libx264 -preset veryfast -crf 21 -vf scale=1920:-2 -r 30 -c:a aac -b:a 160k -movflags +faststart salida.mp4</code><br>Evita música con derechos de autor: Twitch puede silenciar el VOD.</p></div>`;
+}
+
+/* =====================================================================
+   VOTACIONES (motor de chat: 1 voto por persona)
+   ===================================================================== */
+const Votos = {
+  id:null, abierta:false, votantes:new Map(), conteo:{}, ultimos:[], t:0,
+  actual(){ return P.votos.lista.find(v => v.id === P.votos.sel) || P.votos.lista[0]; },
+  payload(v, extra){ return Object.assign({ tipo:'votacion', clave:'voto:' + v.id, id:v.id, sobre:v.sobre, pregunta:v.pregunta, opciones:(v.opciones || []).map((o, i) => ({ n:i + 1, txt:o.txt, img:o.img })), estado:'preparada', mostrar:true, ganador:null, fin:null }, extra); },
+  async cargar(v){
+    this.id = v.id; this.votantes = new Map();
+    const guard = await DB.once('priv/votantes/' + v.id) || {};
+    for(const k in guard) this.votantes.set(k, guard[k]);
+    this.recontar();
+  },
+  recontar(){ const c = {}; for(const o of this.votantes.values()) c[o.o] = (c[o.o] || 0) + 1; this.conteo = c; this.publicar(); },
+  publicar(){ clearTimeout(this.t); this.t = setTimeout(() => { DB.set('pub/conteo', { id:this.id, c:this.conteo, total:this.votantes.size }); if(tab === 'vot') pintarConteo(); }, 200); },
+  async mostrar(v){ if(this.id !== v.id) await this.cargar(v); this.abierta = false; mostrar(this.payload(v, { estado:'preparada', mostrar:false })); },
+  async abrir(v){
+    if(this.id !== v.id) await this.cargar(v);
+    this.abierta = true; this.fin = v.duracion ? DB.ahora() + v.duracion * 1000 : null;
+    mostrar(this.payload(v, { estado:'abierta', mostrar:!v.oculto, fin:this.fin, instruccion:`Escribe ${v.opciones.length > 1 ? '1 a ' + v.opciones.length : '1'} en el chat` }));
+    if(!Chat.quiere) Chat.conectar();
+    log('Votación abierta: ' + v.pregunta);
+  },
+  cerrar(v, silencioso){ this.abierta = false; if(ESCENA && ESCENA.clave === 'voto:' + v.id) mostrar(Object.assign({}, ESCENA, { estado:'cerrada', fin:null }), !silencioso); log('Votación cerrada: ' + v.pregunta + ' (' + this.votantes.size + ' votos)'); if(tab === 'vot') pintar(); },
+  resultados(v, ver){ if(ESCENA && ESCENA.clave === 'voto:' + v.id) mostrar(Object.assign({}, ESCENA, { mostrar:ver }), false); },
+  ganador(v){
+    let mejor = null, max = -1, empate = false;
+    for(const k in this.conteo){ if(this.conteo[k] > max){ max = this.conteo[k]; mejor = k; empate = false; } else if(this.conteo[k] === max) empate = true; }
+    if(mejor === null) return toast('Todavía no hay votos');
+    if(empate) toast('Hay empate: se marca la primera opción con más votos. Puedes elegir otra a mano.');
+    this.abierta = false; mostrar(this.payload(v, { estado:'cerrada', mostrar:true, ganador:Number(mejor) }));
+  },
+  async reiniciar(v){ this.votantes = new Map(); this.conteo = {}; this.id = v.id; await DB.set('priv/votantes/' + v.id, null); this.publicar(); log('Votos reiniciados: ' + v.pregunta); if(tab === 'vot') pintar(); },
+  recibir(m){
+    if(!this.abierta) return '';
+    const v = P.votos.lista.find(x => x.id === this.id); if(!v || !v.opciones) return '';
+    const r = /^!?(?:voto\s*)?#?(\d{1,2})$/i.exec(m.texto.trim()); if(!r) return '';
+    const n = Number(r[1]); if(n < 1 || n > v.opciones.length) return '';
+    if(v.quien === 'subs' && !(m.sub || m.mod || m.vip || m.dueno)) return '';
+    const previo = this.votantes.get(m.uid);
+    if(previo){ if(!v.permitirCambio || previo.o === n) return 'rep'; }
+    const reg = { o:n, n:m.nombre };
+    this.votantes.set(m.uid, reg); DB.set(`priv/votantes/${v.id}/${m.uid}`, reg);
+    this.ultimos.unshift(`${m.nombre} → ${n}${previo ? ' (cambió)' : ''}`); this.ultimos.length = Math.min(this.ultimos.length, 12);
+    this.recontar(); return previo ? 'Cambió a ' + n : 'Voto ' + n;
+  }
+};
+setInterval(() => { if(Votos.abierta && Votos.fin && DB.ahora() >= Votos.fin){ const v = P.votos.lista.find(x => x.id === Votos.id); if(v) Votos.cerrar(v); else Votos.abierta = false; } }, 500);
+function pintarConteo(){
+  const box = $('#conteoVotos'); if(!box) return; const v = Votos.actual(); if(!v) return;
+  const tot = Votos.id === v.id ? Votos.votantes.size : 0;
+  box.innerHTML = `<table><tbody>${v.opciones.map((o, i) => { const c = Votos.id === v.id ? (Votos.conteo[i + 1] || 0) : 0; return `<tr><td style="width:30px"><b>${i + 1}</b></td><td>${esc(o.txt)}</td><td style="width:40%"><div class="barra"><i style="width:${tot ? c * 100 / tot : 0}%"></i></div></td><td style="width:90px;text-align:right"><b>${c}</b> (${tot ? Math.round(c * 100 / tot) : 0}%)</td><td style="width:120px"><button class="btn chico" data-acc="votGanaManual" data-n="${i + 1}">Marcar ganador</button></td></tr>`; }).join('')}</tbody></table>
+  <p class="nota">Total: <b>${tot}</b> votos únicos · ${Votos.abierta ? '<span class="chip vivo">ABIERTA</span>' : '<span class="chip">Cerrada</span>'} ${Votos.fin && Votos.abierta ? ' · cierra en ' + segs((Votos.fin - DB.ahora()) / 1000) : ''}</p>
+  <p class="nota">Últimos votos: ${Votos.ultimos.map(esc).join(' · ') || '-'}</p>`;
+}
+function vistaVotos(){
+  const lista = P.votos.lista; if(!P.votos.sel || !lista.find(v => v.id === P.votos.sel)) P.votos.sel = (lista[0] || {}).id;
+  const v = Votos.actual(), viva = v && ESCENA && ESCENA.clave === 'voto:' + v.id;
+  return `<h2>Votaciones</h2><p class="sub">El chat vota escribiendo solo el número (1, 2, 3...) o <code>!voto 2</code>. Se cuenta un voto por cuenta de Twitch (por su ID, no por el nombre). Los votos quedan guardados: si recargas el panel no se pierden.</p>
+  <div class="dos"><div><div class="lista">${lista.map(x => `<div class="item ${x.id === P.votos.sel ? 'sel' : ''} ${ESCENA && ESCENA.clave === 'voto:' + x.id ? 'envivo' : ''}" data-acc="votSel" data-id="${x.id}"><span class="nom">${esc(x.pregunta || 'Sin pregunta')}</span><span class="chip">${(x.opciones || []).length} op.</span></div>`).join('')}</div>
+    <div class="fila" style="margin-top:12px"><button class="btn" data-acc="votNueva">Nueva votación</button><button class="btn" data-acc="votDesdeVideos">Nueva desde videos</button></div></div>
+  <div>${v ? `<div class="card" style="border-color:${viva ? 'var(--neon)' : 'var(--borde)'}"><h3>Control en vivo ${viva ? '<span class="chip vivo">EN PANTALLA</span>' : ''}</h3>
+      <div class="pasos"><button class="btn" data-acc="votMostrar">1. Mostrar en pantalla</button><button class="btn prim" data-acc="votAbrir">2. Abrir votación</button><button class="btn sec" data-acc="votCerrar">3. Cerrar</button><button class="btn prim" data-acc="votGanador">4. Anunciar ganador</button></div>
+      <div class="fila"><button class="btn" data-acc="votVer">Mostrar barras</button><button class="btn" data-acc="votOcultar">Ocultar barras (suspenso)</button><button class="btn peligro" data-acc="votReiniciar">Reiniciar votos</button></div>
+      <div id="conteoVotos" style="margin-top:14px"></div></div>
+    <div class="card"><h3>Configuración</h3>
+      <div class="fila"><div class="col"><label class="l">Texto pequeño</label><input type="text" data-vt="sobre" value="${esc(v.sobre || '')}"></div><div class="col" style="flex:2"><label class="l">Pregunta / título</label><input type="text" data-vt="pregunta" value="${esc(v.pregunta)}"></div></div>
+      <div class="fila"><div class="col"><label class="l">Duración (segundos, 0 = la cierras tú)</label><input type="number" min="0" data-vt="duracion" value="${v.duracion || 0}"></div><div class="col"><label class="l">Quién puede votar</label><select data-vt="quien"><option value="todos" ${v.quien !== 'subs' ? 'selected' : ''}>Todo el chat</option><option value="subs" ${v.quien === 'subs' ? 'selected' : ''}>Solo subs, VIPs y mods</option></select></div></div>
+      <div class="fila"><label class="check"><input type="checkbox" data-vt="permitirCambio" ${v.permitirCambio ? 'checked' : ''}> Permitir cambiar el voto mientras siga abierta</label><label class="check"><input type="checkbox" data-vt="oculto" ${v.oculto ? 'checked' : ''}> Abrir con las barras ocultas</label></div>
+      <h3 style="margin-top:16px">Opciones</h3>
+      <table><thead><tr><th>#</th><th>Texto</th><th>Miniatura (url)</th><th>Video para mostrarlo</th><th></th></tr></thead><tbody>${v.opciones.map((o, i) => `<tr data-i="${i}"><td><b>${i + 1}</b></td><td><input type="text" data-op="txt" value="${esc(o.txt)}"></td><td><input type="text" data-op="img" value="${esc(o.img || '')}"></td><td><select data-op="video"><option value="">-</option>${P.videos.map(x => `<option value="${x.id}" ${o.video === x.id ? 'selected' : ''}>${esc(x.titulo)}</option>`).join('')}</select></td><td style="white-space:nowrap">${o.video ? '<button class="btn chico prim" data-acc="votVerClip">Ver clip</button> ' : ''}<button class="btn chico" data-acc="votQuitarOp">Quitar</button></td></tr>`).join('')}</tbody></table>
+      <div class="fila" style="margin-top:10px"><button class="btn" data-acc="votAgregarOp">Agregar opción</button><button class="btn peligro" data-acc="votBorrar">Borrar votación</button></div>
+      <p class="nota">Con "Ver clip" se reproduce el video y, al terminar, usas "Volver" (columna derecha) para regresar a la votación.</p></div>` : ''}
+  </div></div>`;
+}
+
+/* =====================================================================
+   GLOBOS (premios ocultos para los ganadores)
+   ===================================================================== */
+const Globos = {
+  expandir(){ const out = []; lineas(P.globos.premios).forEach(l => { let esp = false; if(l.startsWith('*')){ esp = true; l = l.slice(1).trim(); } const m = /^(\d+)\s*x\s+(.+)$/i.exec(l); const k = m ? Number(m[1]) : 1, t = m ? m[2] : l; for(let i = 0; i < k; i++) out.push({ premio:t, especial:esp }); }); return out; },
+  sellar(){
+    const pr = this.expandir(); let total = Math.max(1, Number(P.globos.total) || 20);
+    if(pr.length > total){ total = pr.length; toast(`Hay ${pr.length} premios: se usan ${total} globos`); }
+    while(pr.length < total) pr.push({ premio:P.globos.relleno || 'Sorpresa', especial:false, relleno:true });
+    const mezcla = barajar(pr), asign = {}; mezcla.forEach((p, i) => asign[i + 1] = p);
+    P.globos.total = total; P.globos.asign = asign; P.globos.entregas = []; guardar('globos');
+    DB.set('pub/globos', { total, lista:{}, turno:null, revelar:null });
+    log(`Globos mezclados y sellados: ${total}`); pintar();
+  },
+  restantes(){ const pub = (PUB_GLOBOS && PUB_GLOBOS.lista) || {}, a = P.globos.asign || {}, c = {}; for(const k in a) if(!(pub[k] && pub[k].r)) c[a[k].premio] = (c[a[k].premio] || 0) + 1; return c; },
+  llamar(item){ P.globos.turnoId = item ? item.id : null; guardar('globos'); DB.update('pub/globos', { turno:item ? item.n : null }); if(item){ log('Turno de globo: ' + item.n); if(!Chat.quiere) Chat.conectar(); } if(!ESCENA || ESCENA.tipo !== 'globos') this.mostrar(); pintar(); },
+  mostrar(){ mostrar({ tipo:'globos', clave:'globos', titulo:P.globos.titulo, sobre:P.globos.sobre }); },
+  reventar(n, quien){
+    const a = P.globos.asign; if(!a) return toast('Primero mezcla y sella los globos');
+    const pub = (PUB_GLOBOS && PUB_GLOBOS.lista) || {}; if(pub[n] && pub[n].r) return toast('Ese globo ya se reventó');
+    const p = a[n]; if(!p) return;
+    const turno = P.globos.cola.find(x => x.id === P.globos.turnoId);
+    quien = quien != null ? quien : (turno ? turno.n : '');
+    const up = {}; up['lista/' + n] = { r:1, premio:p.premio, quien, especial:!!p.especial }; up.revelar = { id:uid(), n, quien, premio:p.premio, especial:!!p.especial, t:DB.ahora() }; up.turno = null;
+    DB.update('pub/globos', up);
+    P.globos.entregas.push({ id:uid(), quien, cat:turno ? turno.cat : '', globo:n, premio:p.premio, entregado:false, contacto:'' });
+    if(turno){ turno.hecho = true; P.globos.turnoId = null; }
+    guardar('globos'); log(`Globo ${n}: ${quien || 'sin nombre'} ganó ${p.premio}`);
+    if(!ESCENA || ESCENA.tipo !== 'globos') this.mostrar();
+    pintar();
+  },
+  revelarTodos(){ const a = P.globos.asign || {}, pub = (PUB_GLOBOS && PUB_GLOBOS.lista) || {}, up = {}; for(const k in a) if(!(pub[k] && pub[k].r)) up['lista/' + k] = { r:1, premio:a[k].premio, quien:'', especial:!!a[k].especial }; up.revelar = null; up.turno = null; DB.update('pub/globos', up); log('Se revelaron los globos restantes'); },
+  recibir(m){
+    const t = P.globos.cola.find(x => x.id === P.globos.turnoId); if(!t) return '';
+    const quien = normalizar(t.n).replace(/ /g, ''), autor = [normalizar(m.login).replace(/ /g, ''), normalizar(m.nombre).replace(/ /g, '')];
+    if(!autor.includes(quien)) return '';
+    const r = /^!?(?:globo\s*)?#?(\d{1,3})$/i.exec(m.texto.trim()); if(!r) return '';
+    const n = Number(r[1]), pub = (PUB_GLOBOS && PUB_GLOBOS.lista) || {};
+    if(n < 1 || n > P.globos.total || (pub[n] && pub[n].r)) return 'rep';
+    this.reventar(n, t.n); return 'Globo ' + n;
+  }
+};
+function vistaGlobos(){
+  const g = P.globos, a = g.asign, pub = (PUB_GLOBOS && PUB_GLOBOS.lista) || {}, rest = Globos.restantes();
+  const turno = g.cola.find(x => x.id === g.turnoId), viva = ESCENA && ESCENA.tipo === 'globos';
+  return `<h2>Globos</h2><p class="sub">Escribe los premios, mezcla y sella: desde ese momento nadie (ni tú) sabe qué premio tiene cada globo. Llama a un ganador; cuando escriba el número en el chat, su globo revienta solo. También puedes hacer clic en el globo aquí abajo.</p>
+  <div class="dos"><div>
+    <div class="card"><h3>Premios</h3>
+      <div class="fila"><div class="col"><label class="l">Un premio por línea · "3x Recarga $5" repite · "*" al inicio = globo especial</label><textarea data-g="premios" rows="8" ${a ? 'readonly' : ''}>${esc(g.premios)}</textarea></div></div>
+      <div class="fila"><div class="col"><label class="l">Cantidad de globos</label><input type="number" min="1" max="60" data-g="total" value="${g.total}" ${a ? 'readonly' : ''}></div><div class="col"><label class="l">Relleno si sobran globos</label><input type="text" data-g="relleno" value="${esc(g.relleno)}" ${a ? 'readonly' : ''}></div></div>
+      <div class="fila"><div class="col"><label class="l">Título en pantalla</label><input type="text" data-g="titulo" value="${esc(g.titulo)}"></div><div class="col"><label class="l">Texto pequeño</label><input type="text" data-g="sobre" value="${esc(g.sobre)}"></div></div>
+      <div class="fila">${a ? '<span class="chip ok">SELLADOS</span>' : '<span class="chip esp">Sin sellar</span>'}<span class="nota" style="margin:0">${Globos.expandir().length} premios</span></div>
+      <div class="fila"><button class="btn ${a ? 'peligro' : 'prim'}" data-acc="gloSellar">${a ? 'Volver a mezclar (borra lo reventado)' : 'Mezclar y sellar'}</button></div>
+    </div>
+    <div class="card"><h3>Quedan</h3>${a ? Object.entries(rest).sort((x, y) => y[1] - x[1]).map(([p, c]) => `<div class="fila" style="justify-content:space-between"><span>${esc(p)}</span><b>${c}</b></div>`).join('') || '<p class="nota">Ya no quedan globos.</p>' : '<p class="nota">Sella los globos para ver el inventario.</p>'}</div>
+  </div><div>
+    <div class="card" style="border-color:${viva ? 'var(--neon)' : 'var(--borde)'}"><h3>En vivo ${viva ? '<span class="chip vivo">EN PANTALLA</span>' : ''}</h3>
+      <div class="fila"><button class="btn prim" data-acc="gloMostrar">Mostrar globos en pantalla</button><button class="btn" data-acc="gloTurnoNo" ${turno ? '' : 'disabled'}>Quitar turno</button><button class="btn" data-acc="gloOcultarRev">Quitar cartel de premio</button><button class="btn peligro" data-acc="gloTodos">Revelar los restantes</button></div>
+      <p class="nota">${turno ? `Turno de <b style="color:#fff">${esc(turno.n)}</b> (${esc(turno.cat || 'sin categoría')}). Escuchando sus números en el chat.` : 'Sin turno. Llama a alguien desde la cola.'}</p>
+      <div class="rejilla-globos" style="margin-top:12px">${Array.from({ length:g.total }, (_, i) => { const k = i + 1, r = pub[k] && pub[k].r; return `<button data-acc="gloReventar" data-n="${k}" class="${r ? 'rev' : ''}">${k}${r ? `<span class="pr">${esc(pub[k].premio)}</span>` : ''}</button>`; }).join('')}</div>
+    </div>
+    <div class="card"><h3>Cola de ganadores</h3>
+      <table><tbody>${g.cola.map(x => `<tr data-id="${x.id}"><td><b>${esc(x.n)}</b></td><td class="nota" style="margin:0">${esc(x.cat || '')}</td><td>${x.hecho ? '<span class="chip ok">Listo</span>' : x.id === g.turnoId ? '<span class="chip vivo">Su turno</span>' : '<span class="chip">Pendiente</span>'}</td><td style="text-align:right;white-space:nowrap">${x.hecho ? '' : `<button class="btn chico prim" data-acc="gloLlamar">Llamar</button>`} <button class="btn chico" data-acc="gloQuitarCola">Quitar</button></td></tr>`).join('') || '<tr><td class="nota">Vacía. Usa "Enviar ganadores a la cola de globos" en Categorías o agrega a mano.</td></tr>'}</tbody></table>
+      <div class="fila" style="margin-top:10px"><input type="text" id="gloNombre" placeholder="Usuario de Twitch" style="flex:1"><button class="btn" data-acc="gloAgregar">Agregar a la cola</button></div>
+    </div>
+    <div class="card"><h3>Premios entregados</h3>
+      <table><thead><tr><th>Quién</th><th>Categoría</th><th>Globo</th><th>Premio</th><th>Contacto</th><th>Entregado</th></tr></thead><tbody>${g.entregas.map(e => `<tr data-id="${e.id}"><td><b>${esc(e.quien || '-')}</b></td><td>${esc(e.cat || '')}</td><td>${e.globo}</td><td>${esc(e.premio)}</td><td><input type="text" data-en="contacto" value="${esc(e.contacto || '')}" placeholder="Discord"></td><td><input type="checkbox" data-en="entregado" ${e.entregado ? 'checked' : ''}></td></tr>`).join('') || '<tr><td class="nota">Aún no se revienta ningún globo.</td></tr>'}</tbody></table>
+      <div class="fila" style="margin-top:10px"><button class="btn chico" data-acc="gloExportar">Descargar lista de entregas</button></div>
+    </div>
+    ${a ? `<details class="card"><summary style="cursor:pointer;font-weight:700">Ver dónde está cada premio (solo emergencias)</summary><p class="nota">Ábrelo solo si algo falla. El texto está borroso hasta pasar el mouse.</p><div class="secreto">${Object.keys(a).map(k => `${k}: ${esc(a[k].premio)}${a[k].especial ? ' (especial)' : ''}`).join(' · ')}</div></details>` : ''}
+  </div></div>`;
+}
+
+/* =====================================================================
+   RULETA
+   ===================================================================== */
+const Ruleta = {
+  items(){ return lineas(P.ruleta.texto); },
+  mostrar(){ mostrar({ tipo:'ruleta', clave:'ruleta', titulo:P.ruleta.titulo, sobre:P.ruleta.sobre, items:this.items(), giro:null }); },
+  girar(){
+    const r = P.ruleta;
+    if(r.pendienteQuitar != null){ const its = this.items(), i = its.findIndex(x => x === r.pendienteQuitar); if(i >= 0){ its.splice(i, 1); r.texto = its.join('\n'); } r.pendienteQuitar = null; }
+    const items = this.items(); if(items.length < 2) return toast('Necesitas al menos 2 participantes');
+    const idx = azar(items.length), seg = 360 / items.length, desde = r.rot || 0;
+    const jitter = (azar(1000) / 1000 - .5) * seg * .7;
+    let destino = Math.ceil(desde / 360) * 360 + 360 * (6 + azar(3)) + (360 - (idx + .5) * seg) + jitter;
+    if(destino - desde < 1800) destino += 360;
+    r.rot = destino; const ganador = items[idx];
+    r.hist.unshift({ g:ganador, t:Date.now(), n:items.length }); r.hist.length = Math.min(r.hist.length, 30);
+    if(r.quitar) r.pendienteQuitar = ganador;
+    guardar('ruleta');
+    mostrar({ tipo:'ruleta', clave:'ruleta', titulo:r.titulo, sobre:r.sobre, items, giro:{ id:uid(), desde, rot:destino, dur:8000, t0:DB.ahora(), ganador, idx } }, false);
+    log('Ruleta: ganó ' + ganador + ' (se ve en 8 s)'); toast('Resultado (solo tú lo ves ahora): ' + ganador); pintar();
+  },
+  recibir(m){
+    const r = P.ruleta; if(!r.inscripcion) return '';
+    if(normalizar(m.texto) !== normalizar(r.palabra || '!participo')) return '';
+    const its = this.items(); if(its.some(x => normalizar(x) === normalizar(m.nombre))) return 'rep';
+    its.push(m.nombre); r.texto = its.join('\n'); guardar('ruleta');
+    if(ESCENA && ESCENA.tipo === 'ruleta' && !ESCENA.giro){ clearTimeout(this.tt); this.tt = setTimeout(() => this.mostrar(), 600); }
+    if(tab === 'rul'){ const ta = $('[data-r="texto"]'); if(ta && document.activeElement !== ta) ta.value = r.texto; const c = $('#rulCuenta'); if(c) c.textContent = its.length; }
+    return 'Inscrito';
+  }
+};
+function vistaRuleta(){
+  const r = P.ruleta, viva = ESCENA && ESCENA.tipo === 'ruleta';
+  return `<h2>Ruleta</h2><p class="sub">Pega una lista (una línea por participante o premio) y gira. El resultado es aleatorio criptográfico y la rueda cae exactamente en el ganador.</p>
+  <div class="dos"><div class="card"><h3>Participantes (<span id="rulCuenta">${Ruleta.items().length}</span>)</h3><textarea data-r="texto" rows="16" placeholder="Un nombre por línea">${esc(r.texto)}</textarea>
+    <div class="fila"><label class="check"><input type="checkbox" data-r="inscripcion" ${r.inscripcion ? 'checked' : ''}> Inscripción por chat con</label><input type="text" data-r="palabra" value="${esc(r.palabra)}" style="width:140px"></div>
+    <div class="fila"><label class="check"><input type="checkbox" data-r="quitar" ${r.quitar ? 'checked' : ''}> Quitar al ganador antes del siguiente giro</label></div>
+    <div class="fila"><button class="btn chico" data-acc="rulLimpiar">Vaciar lista</button><button class="btn chico" data-acc="rulPresentes">Agregar a todos los que hablaron en el chat</button></div></div>
+  <div><div class="card" style="border-color:${viva ? 'var(--neon)' : 'var(--borde)'}"><h3>En vivo ${viva ? '<span class="chip vivo">EN PANTALLA</span>' : ''}</h3>
+    <div class="fila"><div class="col"><label class="l">Título</label><input type="text" data-r="titulo" value="${esc(r.titulo)}"></div><div class="col"><label class="l">Texto pequeño</label><input type="text" data-r="sobre" value="${esc(r.sobre)}"></div></div>
+    <div class="fila"><button class="btn" data-acc="rulMostrar">Mostrar ruleta</button><button class="btn prim grande" data-acc="rulGirar">GIRAR</button></div>
+    ${r.pendienteQuitar ? `<p class="nota">Último ganador: <b style="color:#fff">${esc(r.pendienteQuitar)}</b> (se quita al girar de nuevo).</p>` : ''}</div>
+    <div class="card"><h3>Historial</h3>${r.hist.map(h => `<div class="fila" style="justify-content:space-between"><b>${esc(h.g)}</b><span class="nota" style="margin:0">${new Date(h.t).toLocaleTimeString()} · ${h.n} participantes</span></div>`).join('') || '<p class="nota">Sin giros todavía.</p>'}</div></div></div>`;
+}
+
+/* =====================================================================
+   TRIVIA Y PINTURILLO (motor "primero en acertar")
+   ===================================================================== */
+const Adiv = {
+  activo:null, ronda:0, revelados:new Set(), escuchando:false,
+  item(){ return P.adivina.items.find(x => x.id === P.adivina.sel) || P.adivina.items[0]; },
+  respuestas(it){ return String(it.respuestas || '').split('|').map(s => s.trim()).filter(Boolean); },
+  pista(it){ const r = (this.respuestas(it)[0] || '').toUpperCase(); return Array.from(r).map((ch, i) => ch === ' ' ? ' ' : this.revelados.has(i) || !/[A-ZÁÉÍÓÚÑÜ0-9]/.test(ch) ? ch : '_').join(''); },
+  payload(it, extra){ return Object.assign({ tipo:'adivina', clave:'adiv:' + it.id + ':' + this.ronda, modo:it.modo, sobre:it.sobre, titulo:it.titulo, pregunta:it.pregunta, img:it.img, efecto:it.modo === 'pinturillo' ? 'normal' : it.efecto, zoom:it.zoom, zx:it.zx, zy:it.zy, t0:this.t0, fin:this.fin, pista:this.pista(it), revelado:false, ganador:null }, extra); },
+  lanzar(it){
+    if(!this.respuestas(it).length) return toast('Escribe la respuesta correcta');
+    this.activo = it.id; this.ronda = Date.now(); this.revelados = new Set(); this.escuchando = true;
+    this.t0 = DB.ahora(); this.fin = it.tiempo ? this.t0 + it.tiempo * 1000 : null;
+    mostrar(this.payload(it)); if(!Chat.quiere) Chat.conectar(); log(`${it.modo === 'pinturillo' ? 'Pinturillo' : 'Trivia'} lanzada: ${it.titulo}`); pintar();
+  },
+  letra(it){ const r = (this.respuestas(it)[0] || '').toUpperCase(), ocultas = []; Array.from(r).forEach((ch, i) => { if(/[A-ZÁÉÍÓÚÑÜ0-9]/.test(ch) && !this.revelados.has(i)) ocultas.push(i); }); if(ocultas.length <= 1) return toast('Ya casi no quedan letras'); this.revelados.add(ocultas[azar(ocultas.length)]); this.actualizar(it, {}); },
+  actualizar(it, extra){ if(!ESCENA || ESCENA.clave !== 'adiv:' + it.id + ':' + this.ronda) return; mostrar(Object.assign({}, ESCENA, { pista:this.pista(it) }, extra), false); },
+  revelar(it){ this.escuchando = false; this.actualizar(it, { revelado:true, respuesta:this.respuestas(it)[0], fin:null }); log('Respuesta revelada: ' + this.respuestas(it)[0]); pintar(); },
+  acierta(it, quien, msg){
+    this.escuchando = false; const pts = Number(it.puntos) || 0;
+    if(pts){ P.adivina.ranking[quien] = (P.adivina.ranking[quien] || 0) + pts; guardar('adivina'); }
+    this.actualizar(it, { revelado:true, respuesta:this.respuestas(it)[0], fin:null, ganador:{ id:uid(), n:quien, msg, puntos:pts } });
+    log(`Acertó ${quien}: ${msg}`); toast(`Acertó ${quien}`); pintar();
+  },
+  coincide(it, texto){
+    const msg = normalizar(texto); if(!msg) return false;
+    return this.respuestas(it).some(r => {
+      const ok = normalizar(r); if(!ok) return false;
+      if(msg === ok) return true;
+      if(P.adivina.frase && (' ' + msg + ' ').includes(' ' + ok + ' ')) return true;
+      if(P.adivina.tolerancia){
+        const tol = ok.length >= 10 ? 2 : ok.length >= 5 ? 1 : 0; if(!tol) return false;
+        // Compara la respuesta con cada grupo de palabras del mensaje (por si viene dentro de una frase)
+        const pal = msg.split(' '), k = ok.split(' ').length, grupos = P.adivina.frase ? [] : [msg];
+        if(P.adivina.frase) for(let i = 0; i + k <= pal.length; i++) for(const kk of [k - 1, k, k + 1]) if(kk > 0 && i + kk <= pal.length) grupos.push(pal.slice(i, i + kk).join(' '));
+        if(grupos.some(g => Math.abs(g.replace(/ /g, '').length - ok.replace(/ /g, '').length) <= tol && lev(g.replace(/ /g, ''), ok.replace(/ /g, '')) <= tol)) return true;
+      }
+      return false;
+    });
+  },
+  recibir(m){
+    if(!this.escuchando) return '';
+    const it = P.adivina.items.find(x => x.id === this.activo); if(!it) return '';
+    if(this.fin && DB.ahora() > this.fin + 1500) return '';
+    if(!this.coincide(it, m.texto)) return '';
+    this.acierta(it, m.nombre, m.texto); return 'Acertó';
+  }
+};
+setInterval(() => { if(Adiv.escuchando && Adiv.fin && DB.ahora() > Adiv.fin + 1500){ const it = P.adivina.items.find(x => x.id === Adiv.activo); if(it){ Adiv.revelar(it); toast('Se acabó el tiempo'); } } }, 500);
+function vistaAdivina(){
+  const A = P.adivina; if(!A.sel || !A.items.find(x => x.id === A.sel)) A.sel = (A.items[0] || {}).id;
+  const it = Adiv.item(), viva = it && ESCENA && ESCENA.clave === 'adiv:' + it.id + ':' + Adiv.ronda;
+  const rank = Object.entries(A.ranking || {}).sort((a, b) => b[1] - a[1]);
+  return `<h2>Trivia y pinturillo</h2><p class="sub">Gana el primero que escriba la respuesta en el chat. No importan mayúsculas, acentos ni signos. En pinturillo el centro del overlay queda transparente para que se vea la captura del dibujo (Paint) debajo.</p>
+  <div class="dos"><div><div class="lista">${A.items.map(x => `<div class="item ${x.id === A.sel ? 'sel' : ''} ${ESCENA && ESCENA.clave === 'adiv:' + x.id + ':' + Adiv.ronda ? 'envivo' : ''}" data-acc="adiSel" data-id="${x.id}"><span class="chip">${x.modo === 'pinturillo' ? 'Dibujo' : 'Trivia'}</span><span class="nom">${esc(x.titulo || 'Sin título')}</span></div>`).join('')}</div>
+    <div class="fila" style="margin-top:12px"><button class="btn" data-acc="adiNueva" data-modo="trivia">Nueva trivia</button><button class="btn" data-acc="adiNueva" data-modo="pinturillo">Nuevo pinturillo</button></div>
+    <div class="card" style="margin-top:14px"><h3>Ranking del evento</h3>${rank.slice(0, 10).map(([n, p], i) => `<div class="fila" style="justify-content:space-between"><span><b>${i + 1}.</b> ${esc(n)}</span><b>${p} pts</b></div>`).join('') || '<p class="nota">Sin puntos todavía.</p>'}
+      <div class="fila"><button class="btn chico" data-acc="adiRanking">Mostrar ranking en pantalla</button><button class="btn chico peligro" data-acc="adiRankingReset">Reiniciar</button></div></div></div>
+  <div>${it ? `<div class="card" style="border-color:${viva ? 'var(--neon)' : 'var(--borde)'}"><h3>En vivo ${viva ? '<span class="chip vivo">EN PANTALLA</span>' : ''}</h3>
+      <div class="pasos"><button class="btn prim" data-acc="adiLanzar">Lanzar</button><button class="btn" data-acc="adiLetra" ${viva && Adiv.escuchando ? '' : 'disabled'}>Revelar una letra</button><button class="btn sec" data-acc="adiRevelar" ${viva ? '' : 'disabled'}>Revelar respuesta</button><button class="btn" data-acc="adiOtra">Siguiente de la lista</button></div>
+      <p class="nota">${viva ? (Adiv.escuchando ? '<span class="chip vivo">ESCUCHANDO EL CHAT</span>' : '<span class="chip">Ronda terminada</span>') : 'No está en pantalla.'}</p>
+      <div class="fila"><input type="text" id="adiManual" placeholder="Dar el acierto a mano (usuario)" style="flex:1"><button class="btn" data-acc="adiManual" ${viva ? '' : 'disabled'}>Dar acierto</button></div></div>
+    <div class="card"><h3>Pregunta</h3>
+      <div class="fila"><div class="col"><label class="l">Tipo</label><select data-a="modo"><option value="trivia" ${it.modo !== 'pinturillo' ? 'selected' : ''}>Trivia con imagen</option><option value="pinturillo" ${it.modo === 'pinturillo' ? 'selected' : ''}>Pinturillo</option></select></div><div class="col"><label class="l">Texto pequeño</label><input type="text" data-a="sobre" value="${esc(it.sobre || '')}"></div><div class="col" style="flex:2"><label class="l">Título</label><input type="text" data-a="titulo" value="${esc(it.titulo)}"></div></div>
+      ${it.modo !== 'pinturillo' ? `<div class="fila"><div class="col"><label class="l">Pregunta</label><input type="text" data-a="pregunta" value="${esc(it.pregunta || '')}"></div></div>
+      <div class="fila"><div class="col" style="flex:2"><label class="l">Imagen (url o assets/trivia/...png, mejor PNG sin fondo para silueta)</label><input type="text" data-a="img" value="${esc(it.img || '')}"></div><div class="col"><label class="l">Efecto</label><select data-a="efecto">${[['normal', 'Normal'], ['silueta', 'Silueta'], ['zoom', 'Súper zoom'], ['pixel', 'Pixelado']].map(([k, t]) => `<option value="${k}" ${it.efecto === k ? 'selected' : ''}>${t}</option>`).join('')}</select></div></div>
+      ${it.efecto === 'zoom' ? `<div class="fila"><div class="col"><label class="l">Zoom inicial</label><input type="number" min="2" max="20" data-a="zoom" value="${it.zoom || 7}"></div><div class="col"><label class="l">Punto X %</label><input type="number" min="0" max="100" data-a="zx" value="${it.zx ?? 50}"></div><div class="col"><label class="l">Punto Y %</label><input type="number" min="0" max="100" data-a="zy" value="${it.zy ?? 50}"></div></div>` : ''}` : ''}
+      <div class="fila"><div class="col" style="flex:2"><label class="l">Respuestas válidas (separadas con |)</label><input type="password" data-a="respuestas" value="${esc(it.respuestas)}" id="adiResp"></div><div class="col"><label class="l">Tiempo (s, 0 = sin límite)</label><input type="number" min="0" data-a="tiempo" value="${it.tiempo || 0}"></div><div class="col"><label class="l">Puntos</label><input type="number" min="0" data-a="puntos" value="${it.puntos || 0}"></div></div>
+      <div class="fila"><label class="check"><input type="checkbox" id="adiVerResp"> Ver respuestas</label><label class="check"><input type="checkbox" data-ag="tolerancia" ${A.tolerancia ? 'checked' : ''}> Tolerar errores de dedo</label><label class="check"><input type="checkbox" data-ag="frase" ${A.frase ? 'checked' : ''}> Aceptar si viene dentro de una frase</label></div>
+      <div class="fila"><button class="btn chico peligro" data-acc="adiBorrar">Borrar</button></div></div>` : ''}
+  </div></div>`;
+}
+
+/* =====================================================================
+   EN VIVO, CHAT Y AJUSTES
+   ===================================================================== */
+function rapido(q){
+  const V = P.vivo;
+  if(q === 'inicio') mostrar({ tipo:'inicio', clave:'inicio', cuenta:null });
+  else if(q === 'pausa') mostrar({ tipo:'pausa', clave:'pausa' });
+  else if(q === 'limpio') mostrar({ tipo:'limpio', clave:'limpio' });
+  else if(q === 'volver'){ if(ANTERIOR) mostrar(Object.assign({}, ANTERIOR, { clave:(ANTERIOR.clave || '') + (ANTERIOR.tipo === 'categoria' || ANTERIOR.tipo === 'votacion' || ANTERIOR.tipo === 'globos' || ANTERIOR.tipo === 'ruleta' ? '' : ':v' + Date.now()) })); else toast('No hay escena anterior'); }
+  else if(q === 'creditos') mostrar({ tipo:'creditos', clave:'creditos:' + Date.now(), t0:DB.ahora(), dur:Number(V.creditosDur) || 70, titulo:`Ganadores ${AJ.evento} ${AJ.anio}`, filas:P.categorias.map(c => ({ cat:c.nombre, ganadores:ganadoresDe(c).map(g => g.n) })).filter(f => f.ganadores.length) });
+  else if(q === 'lt'){ const vis = !(LT && LT.visible); DB.set('pub/lt', { visible:vis, titulo:V.lt.titulo, sub:V.lt.sub }); log(vis ? 'Lower third: ' + V.lt.titulo : 'Lower third oculto'); }
+}
+function vistaVivo(){
+  const V = P.vivo;
+  return `<h2>En vivo</h2><p class="sub">Escenas generales del show. Todo lo que cambies aquí se ve al instante en el overlay.</p>
+  <div class="card"><h3>Inicio</h3><p class="nota" style="margin-top:0">Imagen de portada con brillo, pétalos y zoom lento. Se cambia en Ajustes.</p>
+    <div class="fila"><button class="btn prim" data-acc="vivInicio">Mostrar inicio</button><input type="number" min="1" data-vv="cuentaMin" value="${V.cuentaMin}" style="width:90px"><span>minutos</span><input type="text" data-vv="cuentaTexto" value="${esc(V.cuentaTexto)}" style="flex:1;min-width:200px"><button class="btn" data-acc="vivCuenta">Inicio con cuenta regresiva</button></div></div>
+  <div class="card"><h3>Título libre</h3><p class="nota" style="margin-top:0">Para la bienvenida, "World Premiere", segmentos, anuncios o "In memoriam".</p>
+    <div class="fila"><div class="col"><label class="l">Texto pequeño</label><input type="text" data-vt2="sobre" value="${esc(V.titulo.sobre)}"></div><div class="col" style="flex:2"><label class="l">Título</label><input type="text" data-vt2="titulo" value="${esc(V.titulo.titulo)}"></div></div>
+    <div class="fila"><div class="col" style="flex:2"><label class="l">Subtítulo</label><input type="text" data-vt2="sub" value="${esc(V.titulo.sub)}"></div><div class="col"><label class="l">Estilo</label><select data-vt2="estilo"><option value="" ${!V.titulo.estilo ? 'selected' : ''}>Normal</option><option value="premiere" ${V.titulo.estilo === 'premiere' ? 'selected' : ''}>World premiere</option></select></div></div>
+    <div class="fila"><button class="btn prim" data-acc="vivTitulo">Mostrar título</button></div></div>
+  <div class="card"><h3>Lower third</h3><div class="fila"><div class="col"><label class="l">Nombre</label><input type="text" data-lt="titulo" value="${esc(V.lt.titulo)}"></div><div class="col"><label class="l">Cargo</label><input type="text" data-lt="sub" value="${esc(V.lt.sub)}"></div></div>
+    <div class="fila"><button class="btn prim" data-acc="ltMostrar">Mostrar</button><button class="btn" data-acc="ltOcultar">Ocultar</button></div><p class="nota">Sale encima de cualquier escena, incluida "Limpio" (ideal sobre la cámara).</p></div>
+  <div class="card"><h3>Escenas rápidas</h3><div class="fila"><button class="btn" data-rapido="pausa">Pausa: volvemos enseguida</button><button class="btn" data-rapido="limpio">Limpio (transparente)</button><button class="btn" data-rapido="creditos">Créditos con ganadores</button><input type="number" min="20" data-vv="creditosDur" value="${V.creditosDur}" style="width:90px"><span>segundos</span></div></div>`;
+}
+const Chat = {
+  ws:null, conectado:false, quiere:false, intento:0, hablaron:new Map(), bots:new Set(),
+  conectar(){
+    this.quiere = true; if(this.ws) return; this.estado();
+    const ws = new WebSocket('wss://irc-ws.chat.twitch.tv:443'); this.ws = ws;
+    ws.onopen = () => { ws.send('CAP REQ :twitch.tv/tags twitch.tv/commands'); ws.send('PASS SCHMOOPIIE'); ws.send('NICK justinfan' + (10000 + azar(89999))); ws.send('JOIN #' + CANAL_TWITCH); };
+    ws.onmessage = ev => String(ev.data).split('\r\n').forEach(l => { if(l) this.linea(l); });
+    ws.onclose = () => { this.ws = null; this.conectado = false; this.estado(); if(this.quiere) setTimeout(() => { if(this.quiere) this.conectar(); }, Math.min(15000, 1000 * 2 ** this.intento++)); };
+  },
+  desconectar(){ this.quiere = false; if(this.ws) this.ws.close(); this.estado(); },
+  estado(){ const p = $('#pChat'), t = $('#tChat'); p.className = 'punto ' + (this.conectado ? 'ok' : this.quiere ? 'espera' : ''); t.textContent = this.conectado ? 'Chat #' + CANAL_TWITCH : this.quiere ? 'Conectando chat' : 'Chat apagado'; $('#btnChat').textContent = this.quiere ? 'Desconectar chat' : 'Conectar chat'; },
+  linea(l){
+    if(l.startsWith('PING')){ if(this.ws) this.ws.send('PONG :tmi.twitch.tv'); return; }
+    let tags = {}, resto = l;
+    if(l[0] === '@'){ const sp = l.indexOf(' '); for(const kv of l.slice(1, sp).split(';')){ const i = kv.indexOf('='); tags[kv.slice(0, i)] = kv.slice(i + 1).replace(/\\s/g, ' ').replace(/\\:/g, ';').replace(/\\\\/g, '\\'); } resto = l.slice(sp + 1); }
+    const m = /^(?::(\S+) )?(\S+)(?: ([^:][^ ]*))?(?: :(.*))?$/.exec(resto); if(!m) return;
+    const [, prefijo = '', comando, , texto = ''] = m;
+    if(comando === 'ROOMSTATE' || comando === '366'){ if(!this.conectado){ this.conectado = true; this.intento = 0; this.estado(); log('Chat conectado'); } }
+    else if(comando === 'PRIVMSG'){
+      const login = prefijo.split('!')[0], badges = tags.badges || '';
+      let msg = texto; const acc = /^\u0001ACTION (.*)\u0001$/.exec(msg); if(acc) msg = acc[1];
+      this.procesar({ uid:tags['user-id'] || login, login, nombre:tags['display-name'] || login, texto:msg, color:tags.color, sub:tags.subscriber === '1' || /founder\//.test(badges), mod:tags.mod === '1', vip:/vip\//.test(badges), dueno:/broadcaster\//.test(badges) });
+    }
+  },
+  procesar(m){
+    if(this.bots.has(m.login.toLowerCase())) return;
+    this.hablaron.set(m.uid, m.nombre);
+    let marca = Votos.recibir(m) || Globos.recibir(m) || Adiv.recibir(m) || Ruleta.recibir(m);
+    this.cola.push(`<div class="m"><b style="color:${/^#[0-9a-f]{6}$/i.test(m.color || '') ? m.color : 'var(--rosa)'}">${esc(m.nombre)}</b>: ${esc(m.texto)}${marca ? `<span class="marca-chat ${marca === 'rep' ? 'rep' : ''}">${marca === 'rep' ? 'Repetido' : esc(marca)}</span>` : ''}</div>`);
+    if(this.cola.length > 200) this.cola.splice(0, this.cola.length - 200);
+    if(!this.raf) this.raf = requestAnimationFrame(() => this.pintarCola());
+  },
+  cola:[], raf:0, historial:[],
+  pintarCola(){ this.raf = 0; this.historial.push(...this.cola); this.cola = []; if(this.historial.length > 200) this.historial.splice(0, this.historial.length - 200); const box = $('#chatlog'); if(!box) return; const abajo = box.scrollHeight - box.scrollTop - box.clientHeight < 60; box.innerHTML = this.historial.join(''); if(abajo) box.scrollTop = box.scrollHeight; }
+};
+function actualizarBots(){ Chat.bots = new Set(lineas(P.vivo.bots).map(s => s.toLowerCase())); }
+function vistaChat(){
+  return `<h2>Chat</h2><p class="sub">El panel escucha el chat de <b>#${esc(CANAL_TWITCH)}</b> sin iniciar sesión (solo lectura). Cuenta votos, globos, respuestas e inscripciones. Las etiquetas rosas indican qué hizo cada mensaje.</p>
+  <div class="dos"><div><div class="card"><h3>Simular mensaje (ensayo)</h3><div class="fila"><input type="text" id="simUser" placeholder="usuario" value="viewer_prueba"></div><div class="fila"><input type="text" id="simMsg" placeholder="mensaje (por ejemplo 2)"></div><div class="fila"><button class="btn prim" data-acc="simEnviar">Enviar</button><button class="btn" data-acc="simMasivo">Simular 40 votos al azar</button></div><p class="nota">Útil para probar todo en la sala de ensayo sin estar en directo.</p></div>
+    <div class="card"><h3>Bots ignorados</h3><textarea data-vv="bots" rows="8">${esc(P.vivo.bots)}</textarea></div></div>
+    <div class="card"><h3>Mensajes</h3><div class="chatlog" id="chatlog">${Chat.historial.join('')}</div></div></div>`;
+}
+function reglas(u){
+  const w = `auth != null && auth.uid === '${u || 'PEGA_AQUI_TU_UID'}'`;
+  return JSON.stringify({ rules:{ overlay:{ $sala:{ '.read':true, '.write':w } }, catalogo:{ '.read':true, '.write':w }, [RAIZ]:{ $sala:{ pub:{ '.read':true, '.write':w }, priv:{ '.read':w, '.write':w } } } } }, null, 2);
+}
+function vistaAjustes(){
+  const base = location.href.replace(/panel\.html.*$/, '').split('?')[0];
+  const url = base + 'overlay.html', urlP = url + '?prueba=1';
+  const u = !LOCAL && firebase.auth().currentUser ? firebase.auth().currentUser.uid : null;
+  return `<h2>Ajustes</h2>
+  <div class="card"><h3>Overlay para OBS</h3><p class="nota" style="margin-top:0">Fuente de navegador de <b>1920 x 1080</b>, con "Controlar audio mediante OBS" activado. Usa el de ensayo para probar sin tocar la sala real.</p>
+    <div class="fila"><code style="flex:1">${esc(url)}</code><button class="btn chico" data-copiar="${esc(url)}">Copiar en vivo</button></div>
+    <div class="fila"><code style="flex:1">${esc(urlP)}</code><button class="btn chico" data-copiar="${esc(urlP)}">Copiar ensayo</button></div>
+    <div class="fila"><a class="btn chico" href="${SALA === 'ensayo' ? 'panel.html' : 'panel.html?prueba=1'}${LOCAL && PARAMS.has('local') ? (SALA === 'ensayo' ? '?local=1' : '&local=1') : ''}">Ir al panel de ${SALA === 'ensayo' ? 'EN VIVO' : 'ENSAYO'}</a></div></div>
+  <div class="card"><h3>Identidad del evento</h3>
+    <div class="fila"><div class="col"><label class="l">Nombre del evento</label><input type="text" data-aj="evento" value="${esc(AJ.evento)}"></div><div class="col"><label class="l">Año</label><input type="text" data-aj="anio" value="${esc(AJ.anio)}"></div></div>
+    <div class="fila"><div class="col"><label class="l">Imagen de inicio (assets/inicio.jpg o una URL; mejor 1920x1080)</label><input type="text" data-aj="imgInicio" value="${esc(AJ.imgInicio)}"></div></div>
+    <div class="fila"><div class="col"><label class="l">Efectos</label><select data-aj="efectos"><option value="0" ${Number(AJ.efectos) === 0 ? 'selected' : ''}>Apagados (máximo rendimiento)</option><option value="1" ${Number(AJ.efectos) === 1 ? 'selected' : ''}>Normales (recomendado)</option><option value="2" ${Number(AJ.efectos) === 2 ? 'selected' : ''}>Altos</option></select></div>
+    <div class="col"><label class="l">Volumen de efectos de sonido</label><input type="range" min="0" max="1" step=".05" data-aj="volumen" value="${AJ.volumen}"></div><div class="col"><label class="check" style="margin-top:22px"><input type="checkbox" data-aj="sonido" ${AJ.sonido ? 'checked' : ''}> Sonidos activados</label></div></div></div>
+  <div class="card"><h3>Respaldo</h3><div class="fila"><button class="btn" data-acc="ajExportar">Descargar respaldo (JSON)</button><label class="btn">Importar respaldo<input type="file" id="ajImportar" accept="application/json" hidden></label>${SALA === 'ensayo' && !LOCAL ? '<button class="btn sec" data-acc="ajCopiarVivo">Copiar todo del ensayo a EN VIVO</button>' : ''}<button class="btn peligro" data-acc="ajReset">Restaurar valores iniciales</button></div>
+    <p class="nota">Antes del evento: arma todo en el panel de ensayo, prueba, y copia a en vivo. Así el día del evento todo está limpio.</p></div>
+  <div class="card"><h3>Firebase</h3><p class="nota" style="margin-top:0">${LOCAL ? 'Modo local: el overlay solo responde en este mismo navegador.' : `Proyecto <code>${esc(FIREBASE_CONFIG.projectId)}</code>, nodo <code>${esc(RAIZ)}/${esc(SALA)}</code>. Tu UID: <code>${esc(u || 'sin sesión')}</code>`}</p>
+    <p class="nota">Pega estas reglas en Realtime Database &gt; Reglas (incluyen las de tu panel de siempre):</p><pre id="reglas">${esc(reglas(u))}</pre><button class="btn chico" data-copiar-reglas>Copiar reglas</button>${!LOCAL ? ' <button class="btn chico" data-acc="ajSalir">Cerrar sesión</button>' : ''}</div>`;
+}
+
+/* =====================================================================
+   Pintado general y estado en pantalla
+   ===================================================================== */
+const VISTAS = { vivo:vistaVivo, cat:vistaCategorias, vid:vistaVideos, vot:vistaVotos, glo:vistaGlobos, rul:vistaRuleta, adi:vistaAdivina, chat:vistaChat, aj:vistaAjustes };
+function pintar(){
+  const m = $('#main'), y = m.scrollTop;
+  m.innerHTML = VISTAS[tab]();
+  m.scrollTop = y;
+  if(tab === 'vot') pintarConteo();
+  if(tab === 'chat'){ const b = $('#chatlog'); if(b) b.scrollTop = b.scrollHeight; }
+  if(tab === 'vid') medirVideos();
+  pintarSiguiente();
+}
+function nombreEscena(e){
+  if(!e) return 'Nada';
+  return ({ inicio:'Inicio', titulo:'Título: ' + (e.titulo || ''), pausa:'Pausa', limpio:'Limpio', categoria:'Categoría: ' + (e.nombre || ''), video:'Video: ' + (e.titulo || ''), votacion:'Votación: ' + (e.pregunta || ''), globos:'Globos', ruleta:'Ruleta', adivina:(e.modo === 'pinturillo' ? 'Pinturillo: ' : 'Trivia: ') + (e.titulo || ''), creditos:'Créditos', ranking:'Ranking' })[e.tipo] || e.tipo;
+}
+function pintarEstado(){
+  const e = ESCENA; $('#sQue').textContent = nombreEscena(e);
+  let det = '';
+  if(e && e.tipo === 'categoria'){ det = `${e.num} de ${e.total} · ${e.fase === 'titulo' ? 'Solo título' : e.fase === 'nominados' ? 'Nominados en pantalla' : `Ganadores revelados ${e.ganadores.length} de ${e.totalGanadores}`}`; if(e.fase === 'ganadores' && e.ganadores.length) det += '<br>' + e.ganadores.map(g => esc(g.n)).join(', '); }
+  else if(e && e.tipo === 'video'){ const d = e.dur, pas = (DB.ahora() - e.t0) / 1000; det = d ? `${segs(Math.min(pas, d))} / ${segs(d)}${pas >= d ? ' · terminó' : ''}` : segs(pas); }
+  else if(e && e.tipo === 'votacion'){ det = `${e.estado === 'abierta' ? 'Abierta' : e.estado === 'preparada' ? 'Preparada' : 'Cerrada'} · ${Votos.id === e.id ? Votos.votantes.size : 0} votos${e.mostrar ? '' : ' · barras ocultas'}${e.ganador ? ' · ganó la opción ' + e.ganador : ''}`; }
+  else if(e && e.tipo === 'globos'){ const t = P.globos.cola.find(x => x.id === P.globos.turnoId); det = t ? 'Turno de ' + esc(t.n) : 'Sin turno'; }
+  else if(e && e.tipo === 'adivina'){ det = Adiv.escuchando ? 'Escuchando el chat' + (e.fin ? ' · ' + segs((e.fin - DB.ahora()) / 1000) : '') : e.ganador ? 'Acertó ' + esc(e.ganador.n) : 'Respuesta revelada'; }
+  else if(e && e.tipo === 'ruleta'){ det = e.giro ? (DB.ahora() < e.giro.t0 + e.giro.dur ? 'Girando...' : 'Ganó ' + esc(e.giro.ganador)) : `${(e.items || []).length} participantes`; }
+  if(LT && LT.visible) det += (det ? '<br>' : '') + 'Lower third: ' + esc(LT.titulo);
+  $('#sDet').innerHTML = det;
+  pintarSiguiente();
+}
+setInterval(() => { if(ESCENA && (ESCENA.tipo === 'video' || ESCENA.tipo === 'adivina' || ESCENA.tipo === 'ruleta' || (ESCENA.tipo === 'votacion' && Votos.abierta))) pintarEstado(); if(tab === 'vot' && Votos.abierta) pintarConteo(); }, 1000);
+function pasoSiguiente(){
+  const c = catEnPantalla(); if(c) return pasoCat(c);
+  if(tab === 'cat'){ const s = P.categorias.find(x => x.id === catSel); if(s) return pasoCat(s); }
+  const prim = P.categorias.find(x => !(x.vivo && x.vivo.fase));
+  if(prim) return { t:'Empezar: ' + prim.nombre, fn:() => { catSel = prim.id; catAccion(prim, 'titulo'); } };
+  return { t:'Mostrar créditos', fn:() => rapido('creditos') };
+}
+function pintarSiguiente(){ const p = pasoSiguiente(); $('#btnSig').textContent = p.t; }
+
+/* ---------- Eventos ---------- */
+function campo(el){ return el.type === 'checkbox' ? el.checked : el.type === 'number' || el.type === 'range' ? Number(el.value) : el.value; }
+document.addEventListener('input', e => {
+  const el = e.target, d = el.dataset;
+  if(d.c !== undefined){ const c = P.categorias.find(x => x.id === catSel); if(!c) return; c[d.c] = campo(el); guardar('categorias'); if(d.c === 'nombre'){ const it = $(`.item[data-id="${catSel}"] .nom`); if(it) it.textContent = el.value || 'Sin nombre'; } const cc = $('#catControl'); if(cc) cc.outerHTML = controlCat(c); pintarSiguiente(); }
+  else if(d.v !== undefined){ const v = P.videos.find(x => x.id === el.closest('tr').dataset.id); v[d.v] = campo(el); guardar('videos'); }
+  else if(d.vt !== undefined){ const v = Votos.actual(); v[d.vt] = campo(el); guardar('votos'); }
+  else if(d.op !== undefined){ const v = Votos.actual(); v.opciones[Number(el.closest('tr').dataset.i)][d.op] = campo(el); guardar('votos'); if(d.op === 'video') pintar(); }
+  else if(d.g !== undefined){ P.globos[d.g] = campo(el); guardar('globos'); }
+  else if(d.en !== undefined){ const en = P.globos.entregas.find(x => x.id === el.closest('tr').dataset.id); en[d.en] = campo(el); guardar('globos'); }
+  else if(d.r !== undefined){ P.ruleta[d.r] = campo(el); guardar('ruleta'); if(d.r === 'texto'){ const c = $('#rulCuenta'); if(c) c.textContent = Ruleta.items().length; } }
+  else if(d.a !== undefined){ const it = Adiv.item(); it[d.a] = campo(el); guardar('adivina'); if(d.a === 'modo' || d.a === 'efecto') pintar(); if(d.a === 'titulo'){ const n = $(`.item[data-id="${it.id}"] .nom`); if(n) n.textContent = el.value; } }
+  else if(d.ag !== undefined){ P.adivina[d.ag] = campo(el); guardar('adivina'); }
+  else if(d.vv !== undefined){ P.vivo[d.vv] = campo(el); guardar('vivo'); if(d.vv === 'bots') actualizarBots(); }
+  else if(d.vt2 !== undefined){ P.vivo.titulo[d.vt2] = campo(el); guardar('vivo'); }
+  else if(d.lt !== undefined){ P.vivo.lt[d.lt] = campo(el); guardar('vivo'); if(LT && LT.visible) DB.set('pub/lt', { visible:true, titulo:P.vivo.lt.titulo, sub:P.vivo.lt.sub }); }
+  else if(d.aj !== undefined){ AJ[d.aj] = campo(el); guardarAj(); }
+  else if(el.id === 'adiVerResp'){ $('#adiResp').type = el.checked ? 'text' : 'password'; }
+});
+document.addEventListener('change', e => { if(e.target.id === 'ajImportar') importar(e.target.files[0]); });
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-acc],[data-rapido],[data-tab],[data-copiar],[data-copiar-reglas]'); if(!b) return;
+  if(b.dataset.tab){ tab = b.dataset.tab; $$('#nav button').forEach(x => x.classList.toggle('on', x === b)); pintar(); return; }
+  if(b.dataset.rapido){ rapido(b.dataset.rapido); return; }
+  if(b.dataset.copiar){ copiar(b.dataset.copiar, 'Link copiado'); return; }
+  if(b.hasAttribute('data-copiar-reglas')){ copiar($('#reglas').textContent, 'Reglas copiadas'); return; }
+  const acc = b.dataset.acc, c = P.categorias.find(x => x.id === catSel);
+  const i = c ? P.categorias.indexOf(c) : -1;
+  switch(acc){
+    case 'catSel': catSel = b.dataset.id; pintar(); break;
+    case 'catNueva': { const n = { id:uid(), nombre:'NUEVA CATEGORÍA', desc:'', presenta:'', premio:'', nominados:'', ganadores:'', mostrarNom:true, unoPorUno:true, vivo:{ fase:'', rev:0 } }; P.categorias.push(n); catSel = n.id; guardar('categorias'); pintar(); break; }
+    case 'catTitulo': catAccion(c, 'titulo'); break;
+    case 'catNominados': catAccion(c, 'nominados'); break;
+    case 'catUno': catAccion(c, 'uno'); break;
+    case 'catTodos': catAccion(c, 'todos'); break;
+    case 'catReiniciar': catAccion(c, 'reiniciar'); break;
+    case 'catGlobos': enviarAGlobos(c); break;
+    case 'catAvatares': avataresTwitch(c); break;
+    case 'catSiguiente': { const s = P.categorias[i + 1]; if(s){ catSel = s.id; catAccion(s, 'titulo'); } else toast('Es la última categoría'); break; }
+    case 'catSubir': if(i > 0){ [P.categorias[i - 1], P.categorias[i]] = [P.categorias[i], P.categorias[i - 1]]; guardar('categorias'); pintar(); } break;
+    case 'catBajar': if(i >= 0 && i < P.categorias.length - 1){ [P.categorias[i + 1], P.categorias[i]] = [P.categorias[i], P.categorias[i + 1]]; guardar('categorias'); pintar(); } break;
+    case 'catBorrar': confirmar(b, () => { P.categorias.splice(i, 1); catSel = null; guardar('categorias'); pintar(); }); break;
+    case 'vidNuevo': P.videos.push({ id:uid(), titulo:'Nuevo video', sub:'', url:'videos/', vol:100, alTerminar:'congelar', mostrarTitulo:true }); guardar('videos'); pintar(); break;
+    case 'vidPlay': reproducir(P.videos.find(x => x.id === b.closest('tr').dataset.id)); pintar(); break;
+    case 'vidBorrar': confirmar(b, () => { P.videos = P.videos.filter(x => x.id !== b.closest('tr').dataset.id); guardar('videos'); pintar(); }); break;
+    case 'vidMedir': vidDur = {}; medirVideos(); pintar(); break;
+    case 'vidPausa': mostrar(Object.assign({}, ESCENA, { pausa:!ESCENA.pausa }), false); break;
+    case 'vidVolver': rapido('volver'); break;
+    case 'votSel': P.votos.sel = b.dataset.id; guardar('votos'); pintar(); break;
+    case 'votNueva': { const v = { id:uid(), sobre:'Votación en vivo', pregunta:'NUEVA VOTACIÓN', opciones:[{ txt:'Opción 1' }, { txt:'Opción 2' }], permitirCambio:false, quien:'todos', duracion:60 }; P.votos.lista.push(v); P.votos.sel = v.id; guardar('votos'); pintar(); break; }
+    case 'votDesdeVideos': { if(!P.videos.length) return toast('Primero agrega videos'); const v = { id:uid(), sobre:'Votación del público', pregunta:'CLIP DEL AÑO', opciones:P.videos.map(x => ({ txt:x.titulo, img:'', video:x.id })), permitirCambio:false, quien:'todos', duracion:120 }; P.votos.lista.push(v); P.votos.sel = v.id; guardar('votos'); pintar(); break; }
+    case 'votMostrar': Votos.mostrar(Votos.actual()); break;
+    case 'votAbrir': Votos.abrir(Votos.actual()).then(pintar); break;
+    case 'votCerrar': Votos.cerrar(Votos.actual()); break;
+    case 'votGanador': Votos.ganador(Votos.actual()); break;
+    case 'votGanaManual': { const v = Votos.actual(); Votos.abierta = false; mostrar(Votos.payload(v, { estado:'cerrada', mostrar:true, ganador:Number(b.dataset.n) })); break; }
+    case 'votVer': Votos.resultados(Votos.actual(), true); break;
+    case 'votOcultar': Votos.resultados(Votos.actual(), false); break;
+    case 'votReiniciar': confirmar(b, () => Votos.reiniciar(Votos.actual())); break;
+    case 'votAgregarOp': Votos.actual().opciones.push({ txt:'Opción ' + (Votos.actual().opciones.length + 1) }); guardar('votos'); pintar(); break;
+    case 'votQuitarOp': Votos.actual().opciones.splice(Number(b.closest('tr').dataset.i), 1); guardar('votos'); pintar(); break;
+    case 'votVerClip': { const o = Votos.actual().opciones[Number(b.closest('tr').dataset.i)], v = P.videos.find(x => x.id === o.video); if(v) reproducir(v); break; }
+    case 'votBorrar': confirmar(b, () => { P.votos.lista = P.votos.lista.filter(x => x.id !== P.votos.sel); P.votos.sel = null; guardar('votos'); pintar(); }); break;
+    case 'gloSellar': if(P.globos.asign) confirmar(b, () => Globos.sellar(), 'Sí, mezclar de nuevo'); else Globos.sellar(); break;
+    case 'gloMostrar': Globos.mostrar(); break;
+    case 'gloReventar': if(!b.classList.contains('rev')) Globos.reventar(Number(b.dataset.n)); break;
+    case 'gloLlamar': Globos.llamar(P.globos.cola.find(x => x.id === b.closest('tr').dataset.id)); break;
+    case 'gloTurnoNo': Globos.llamar(null); break;
+    case 'gloOcultarRev': DB.update('pub/globos', { revelar:null }); break;
+    case 'gloTodos': confirmar(b, () => Globos.revelarTodos()); break;
+    case 'gloQuitarCola': P.globos.cola = P.globos.cola.filter(x => x.id !== b.closest('tr').dataset.id); guardar('globos'); pintar(); break;
+    case 'gloAgregar': { const n = $('#gloNombre').value.trim(); if(!n) return; P.globos.cola.push({ id:uid(), n, cat:'', hecho:false }); guardar('globos'); pintar(); break; }
+    case 'gloExportar': descargar('entregas-bloody-awards.json', JSON.stringify(P.globos.entregas, null, 2)); break;
+    case 'rulMostrar': Ruleta.mostrar(); break;
+    case 'rulGirar': Ruleta.girar(); break;
+    case 'rulLimpiar': confirmar(b, () => { P.ruleta.texto = ''; P.ruleta.pendienteQuitar = null; guardar('ruleta'); pintar(); }); break;
+    case 'rulPresentes': { const its = Ruleta.items(), set = new Set(its.map(normalizar)); for(const n of Chat.hablaron.values()) if(!set.has(normalizar(n))){ its.push(n); set.add(normalizar(n)); } P.ruleta.texto = its.join('\n'); guardar('ruleta'); pintar(); break; }
+    case 'adiSel': P.adivina.sel = b.dataset.id; guardar('adivina'); pintar(); break;
+    case 'adiNueva': { const n = { id:uid(), modo:b.dataset.modo, sobre:b.dataset.modo === 'pinturillo' ? 'Pinturillo' : 'Trivia', titulo:b.dataset.modo === 'pinturillo' ? '¿Qué está dibujando?' : '¿Quién es?', pregunta:'', respuestas:'', img:'', efecto:'silueta', zoom:7, zx:50, zy:50, tiempo:b.dataset.modo === 'pinturillo' ? 90 : 45, puntos:2 }; P.adivina.items.push(n); P.adivina.sel = n.id; guardar('adivina'); pintar(); break; }
+    case 'adiLanzar': Adiv.lanzar(Adiv.item()); break;
+    case 'adiLetra': Adiv.letra(Adiv.item()); break;
+    case 'adiRevelar': Adiv.revelar(Adiv.item()); break;
+    case 'adiOtra': { const its = P.adivina.items, k = its.indexOf(Adiv.item()); P.adivina.sel = its[(k + 1) % its.length].id; guardar('adivina'); pintar(); break; }
+    case 'adiManual': { const n = $('#adiManual').value.trim(); if(n) Adiv.acierta(Adiv.item(), n, 'Acierto manual'); break; }
+    case 'adiRanking': mostrar({ tipo:'ranking', clave:'ranking:' + Date.now(), titulo:'Ranking del evento', filas:Object.entries(P.adivina.ranking || {}).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([n, p]) => ({ n, p })) }); break;
+    case 'adiRankingReset': confirmar(b, () => { P.adivina.ranking = {}; guardar('adivina'); pintar(); }); break;
+    case 'adiBorrar': confirmar(b, () => { P.adivina.items = P.adivina.items.filter(x => x.id !== P.adivina.sel); P.adivina.sel = null; guardar('adivina'); pintar(); }); break;
+    case 'vivInicio': rapido('inicio'); break;
+    case 'vivCuenta': mostrar({ tipo:'inicio', clave:'inicio:' + Date.now(), cuenta:DB.ahora() + (Number(P.vivo.cuentaMin) || 10) * 60000, cuentaTexto:P.vivo.cuentaTexto }); break;
+    case 'vivTitulo': mostrar({ tipo:'titulo', clave:'titulo:' + Date.now(), ...P.vivo.titulo }); break;
+    case 'ltMostrar': DB.set('pub/lt', { visible:true, titulo:P.vivo.lt.titulo, sub:P.vivo.lt.sub }); break;
+    case 'ltOcultar': DB.set('pub/lt', { visible:false }); break;
+    case 'simEnviar': { const u = $('#simUser').value.trim() || 'viewer', t = $('#simMsg').value; Chat.procesar({ uid:'sim-' + normalizar(u), login:u.toLowerCase(), nombre:u, texto:t, sub:true }); $('#simMsg').value = ''; break; }
+    case 'simMasivo': { const v = Votos.actual(), n = v ? v.opciones.length : 3; for(let k = 0; k < 40; k++) Chat.procesar({ uid:'sim-' + azar(1e9), login:'viewer' + k, nombre:'viewer' + k, texto:String(1 + azar(n)) }); break; }
+    case 'ajExportar': descargar(`respaldo-bloody-awards-${SALA}.json`, JSON.stringify({ priv:Object.fromEntries(SECCIONES.map(s => [s, P[s]])), aj:AJ }, null, 2)); break;
+    case 'ajReset': confirmar(b, () => { P = clonar(INICIAL); AJ = clonar(AJ_INICIAL); SECCIONES.forEach(guardar); guardarAj(); pintar(); toast('Valores iniciales restaurados'); }, 'Sí, borrar todo'); break;
+    case 'ajCopiarVivo': confirmar(b, async () => { try{ const dest = firebase.database().ref(`${RAIZ}/envivo`); await dest.child('priv').set(limpiar(Object.fromEntries(SECCIONES.map(s => [s, P[s]])))); await dest.child('pub/aj').set(limpiar(AJ)); toast('Copiado a EN VIVO'); }catch(err){ toast('No se pudo copiar: ' + err.message); } }, 'Sí, reemplazar EN VIVO'); break;
+    case 'ajSalir': firebase.auth().signOut(); break;
+  }
+});
+function importar(f){ if(!f) return; const r = new FileReader(); r.onload = () => { try{ const d = JSON.parse(r.result); SECCIONES.forEach(s => { if(d.priv && d.priv[s]) { P[s] = d.priv[s]; guardar(s); } }); if(d.aj){ AJ = Object.assign(AJ, d.aj); guardarAj(); } pintar(); toast('Respaldo importado'); }catch{ toast('Archivo inválido'); } }; r.readAsText(f); }
+$('#btnSig').addEventListener('click', () => pasoSiguiente().fn());
+$('#btnChat').addEventListener('click', () => Chat.quiere ? Chat.desconectar() : Chat.conectar());
+$('#btnPanico').addEventListener('click', () => rapido('pausa'));
+document.addEventListener('keydown', e => {
+  if(e.target.matches('input,textarea,select') || e.ctrlKey || e.metaKey || e.altKey) return;
+  if(e.code === 'Space'){ e.preventDefault(); pasoSiguiente().fn(); }
+  else if(e.key === 'p' || e.key === 'P') rapido('pausa');
+  else if(/^[1-9]$/.test(e.key)){ const b = $$('#nav button')[Number(e.key) - 1]; if(b) b.click(); }
+});
+
+/* ---------- Arranque y sincronización ---------- */
+// Firebase no guarda listas vacías: se reponen aquí para que nada falle
+function normalizarDatos(){
+  P.categorias.forEach(c => { c.vivo = c.vivo || { fase:'', rev:0 }; ['nombre', 'desc', 'presenta', 'premio', 'nominados', 'ganadores'].forEach(k => { if(c[k] == null) c[k] = ''; }); });
+  P.votos.lista = P.votos.lista || []; P.votos.lista.forEach(v => { v.opciones = v.opciones || []; });
+  ['cola', 'entregas'].forEach(k => { P.globos[k] = P.globos[k] || []; });
+  P.ruleta.hist = P.ruleta.hist || []; P.adivina.items = P.adivina.items || []; P.adivina.ranking = P.adivina.ranking || {};
+  P.vivo.titulo = Object.assign(clonar(INICIAL.vivo.titulo), P.vivo.titulo || {}); P.vivo.lt = Object.assign(clonar(INICIAL.vivo.lt), P.vivo.lt || {});
+}
+function sala(){ const s = $('#sala'); s.className = 'sala ' + (LOCAL ? 'local' : SALA); s.textContent = LOCAL ? 'MODO LOCAL' + (SALA === 'ensayo' ? ' · ENSAYO' : '') : SALA === 'envivo' ? 'EN VIVO' : 'ENSAYO'; document.title = (SALA === 'ensayo' ? '[ENSAYO] ' : '') + 'Bloody Awards 2026 - Panel'; }
+function conectarDatos(){
+  SECCIONES.forEach(sec => DB.on('priv/' + sec, v => {
+    if(v === null){ guardar(sec); return; }
+    if(Date.now() - (escritoLocal[sec] || 0) < 1500) return;
+    P[sec] = Array.isArray(INICIAL[sec]) ? (Array.isArray(v) ? v : Object.values(v)) : Object.assign(clonar(INICIAL[sec]), v);
+    normalizarDatos();
+    if(sec === 'vivo') actualizarBots();
+    const enFoco = document.activeElement && $('#main').contains(document.activeElement) && document.activeElement.matches('input,textarea');
+    if(!enFoco) pintar();
+  }, () => toast('Sin permiso para leer: revisa las reglas de Firebase (Ajustes)')));
+  DB.on('pub/aj', v => { if(v === null){ guardarAj(); return; } if(Date.now() - (escritoLocal.aj || 0) < 1500) return; AJ = Object.assign(clonar(AJ_INICIAL), v); if(tab === 'aj' && !$('#main').contains(document.activeElement)) pintar(); });
+  DB.on('pub/escena', v => { ESCENA = v; pintarEstado(); if(['cat', 'vid', 'vot', 'glo', 'rul', 'adi'].includes(tab) && !(document.activeElement && $('#main').contains(document.activeElement) && document.activeElement.matches('input,textarea'))) pintar(); });
+  DB.on('pub/globos', v => { PUB_GLOBOS = v; if(tab === 'glo' && !(document.activeElement && document.activeElement.matches('input,textarea'))) pintar(); });
+  DB.on('pub/lt', v => { LT = v; pintarEstado(); });
+  DB.conexion(ok => { $('#pFire').className = 'punto ' + (ok ? 'ok' : 'mal'); $('#tFire').textContent = LOCAL ? 'Modo local' : ok ? 'Firebase conectado' : 'Reconectando'; });
+  const q = new URLSearchParams(); q.set('preview', '1'); if(SALA === 'ensayo') q.set('prueba', '1'); if(PARAMS.has('local')) q.set('local', '1');
+  $('#preview').src = 'overlay.html?' + q.toString();
+}
+sala(); actualizarBots(); pintar(); Chat.estado();
+DB.iniciar();
+if(LOCAL){ conectarDatos(); }
+else {
+  let conectado = false;
+  firebase.auth().onAuthStateChanged(u => {
+    if(u){ $('#login').hidden = true; if(!conectado){ conectado = true; conectarDatos(); } if(tab === 'aj') pintar(); }
+    else { $('#login').hidden = false; $('#tFire').textContent = 'Inicia sesión'; }
+  });
+  $('#formLogin').addEventListener('submit', e => { e.preventDefault(); $('#errorLogin').textContent = ''; firebase.auth().signInWithEmailAndPassword($('#correo').value.trim(), $('#clave').value).catch(err => { $('#errorLogin').textContent = err.code === 'auth/invalid-credential' ? 'Correo o contraseña incorrectos' : err.message; }); });
+}
+</script>
+</body>
+</html>
