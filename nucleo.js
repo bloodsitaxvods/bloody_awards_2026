@@ -4,18 +4,18 @@
    ===================================================================== */
 
 /*CONFIG-BEGIN*/
-// Mismo proyecto de Firebase que tu panel de BLOODSITAX (bloodsitax-panel).
+// Proyecto de Firebase exclusivo del evento (separado de tu panel de BLOODSITAX).
 // Si databaseURL queda vacío, todo funciona en modo local (solo en este navegador).
 const FIREBASE_CONFIG = {
-  apiKey: "AIzaSyBTo0aaqsTK7ucs7yaq5ONpd0OOSXqAvy0",
-  authDomain: "bloodsitax-panel.firebaseapp.com",
-  databaseURL: "https://bloodsitax-panel-default-rtdb.firebaseio.com",
-  projectId: "bloodsitax-panel",
-  storageBucket: "bloodsitax-panel.firebasestorage.app",
-  messagingSenderId: "1066841366963",
-  appId: "1:1066841366963:web:ee0559a51871aa191e6bc6"
+  apiKey: "AIzaSyAHgs8nepgnFGDmVBDrtOL37Nhm6m-QEwY",
+  authDomain: "bloody-awards-2026.firebaseapp.com",
+  databaseURL: "https://bloody-awards-2026-default-rtdb.firebaseio.com",
+  projectId: "bloody-awards-2026",
+  storageBucket: "bloody-awards-2026.firebasestorage.app",
+  messagingSenderId: "998728134500",
+  appId: "1:998728134500:web:16142f73416cd035cdd471"
 };
-// Nodo raíz del evento dentro de la base de datos (no choca con tu panel de siempre)
+// Nodo raíz del evento dentro de la base de datos
 const RAIZ = 'bloodyawards2026';
 // Canal de Twitch que se escucha para votos, globos, trivia y ruleta
 const CANAL_TWITCH = 'bloodsitax';

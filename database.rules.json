@@ -1,15 +1,5 @@
 {
   "rules": {
-    "overlay": {
-      "$sala": {
-        ".read": true,
-        ".write": "auth != null && auth.uid === 'PEGA_AQUI_TU_UID'"
-      }
-    },
-    "catalogo": {
-      ".read": true,
-      ".write": "auth != null && auth.uid === 'PEGA_AQUI_TU_UID'"
-    },
     "bloodyawards2026": {
       "$sala": {
         "pub": {

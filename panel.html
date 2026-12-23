@@ -157,7 +157,7 @@ code{background:#0b0b0b;padding:2px 6px;border-radius:4px;font-size:12px}
 <div class="login" id="login" hidden>
   <form id="formLogin">
     <h2>Panel Bloody Awards</h2>
-    <p class="nota" style="margin:0;text-align:center">Usa la misma cuenta de tu panel de BLOODSITAX.</p>
+    <p class="nota" style="margin:0;text-align:center">Usa el usuario que creaste en Authentication del proyecto bloody-awards-2026.</p>
     <input type="email" id="correo" placeholder="Correo" autocomplete="username" required>
     <input type="password" id="clave" placeholder="Contraseña" autocomplete="current-password" required>
     <p class="error" id="errorLogin"></p>
@@ -676,7 +676,7 @@ function vistaChat(){
 }
 function reglas(u){
   const w = `auth != null && auth.uid === '${u || 'PEGA_AQUI_TU_UID'}'`;
-  return JSON.stringify({ rules:{ overlay:{ $sala:{ '.read':true, '.write':w } }, catalogo:{ '.read':true, '.write':w }, [RAIZ]:{ $sala:{ pub:{ '.read':true, '.write':w }, priv:{ '.read':w, '.write':w } } } } }, null, 2);
+  return JSON.stringify({ rules:{ [RAIZ]:{ $sala:{ pub:{ '.read':true, '.write':w }, priv:{ '.read':w, '.write':w } } } } }, null, 2);
 }
 function vistaAjustes(){
   const base = location.href.replace(/panel\.html.*$/, '').split('?')[0];
@@ -695,7 +695,7 @@ function vistaAjustes(){
   <div class="card"><h3>Respaldo</h3><div class="fila"><button class="btn" data-acc="ajExportar">Descargar respaldo (JSON)</button><label class="btn">Importar respaldo<input type="file" id="ajImportar" accept="application/json" hidden></label>${SALA === 'ensayo' && !LOCAL ? '<button class="btn sec" data-acc="ajCopiarVivo">Copiar todo del ensayo a EN VIVO</button>' : ''}<button class="btn peligro" data-acc="ajReset">Restaurar valores iniciales</button></div>
     <p class="nota">Antes del evento: arma todo en el panel de ensayo, prueba, y copia a en vivo. Así el día del evento todo está limpio.</p></div>
   <div class="card"><h3>Firebase</h3><p class="nota" style="margin-top:0">${LOCAL ? 'Modo local: el overlay solo responde en este mismo navegador.' : `Proyecto <code>${esc(FIREBASE_CONFIG.projectId)}</code>, nodo <code>${esc(RAIZ)}/${esc(SALA)}</code>. Tu UID: <code>${esc(u || 'sin sesión')}</code>`}</p>
-    <p class="nota">Pega estas reglas en Realtime Database &gt; Reglas (incluyen las de tu panel de siempre):</p><pre id="reglas">${esc(reglas(u))}</pre><button class="btn chico" data-copiar-reglas>Copiar reglas</button>${!LOCAL ? ' <button class="btn chico" data-acc="ajSalir">Cerrar sesión</button>' : ''}</div>`;
+    <p class="nota">Pega estas reglas en Realtime Database &gt; Reglas y pulsa Publicar (reemplaza todo lo que haya):</p><pre id="reglas">${esc(reglas(u))}</pre><button class="btn chico" data-copiar-reglas>Copiar reglas</button>${!LOCAL ? ' <button class="btn chico" data-acc="ajSalir">Cerrar sesión</button>' : ''}</div>`;
 }
 
 /* =====================================================================

@@ -8,10 +8,9 @@ Sistema completo para la premiación de la comunidad de BLOODSITAX: un **panel d
 
 ## 1. Configuración (una sola vez)
 
-1. **Firebase**: el sistema usa el mismo proyecto que tu panel de BLOODSITAX (`bloodsitax-panel`) y la misma cuenta para iniciar sesión. Solo hay que actualizar las reglas:
-   - Abre el panel, inicia sesión, ve a **Ajustes** y pulsa **Copiar reglas** (ya traen tu UID).
-   - En la consola de Firebase: Realtime Database > Reglas > pega y **Publicar**.
-   - Las reglas incluyen las de tu panel de siempre (`overlay` y `catalogo`). Si tienes otras reglas además de esas, agrégale solo el bloque `bloodyawards2026` en lugar de reemplazar todo.
+1. **Firebase**: el evento tiene su propio proyecto (`bloody-awards-2026`), separado de tu panel de BLOODSITAX. Solo hay que publicar las reglas:
+   - Abre el panel, inicia sesión con el usuario que creaste en Authentication, ve a **Ajustes** y pulsa **Copiar reglas** (ya traen tu UID).
+   - En la consola de Firebase: Realtime Database > Reglas > pega, reemplazando todo, y **Publicar**.
 2. **OBS**: agrega una Fuente de navegador con la URL de `overlay.html`, de **1920 x 1080**, y activa **Controlar audio mediante OBS**. No actives "Actualizar el navegador cuando la escena se active".
 3. **Pinturillo**: pon la captura de Paint (o de la pantalla compartida) **debajo** de la fuente del overlay. En pinturillo el centro queda transparente.
 
