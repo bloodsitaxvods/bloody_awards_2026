@@ -95,7 +95,7 @@ th{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--tenu
 .pantalla .det{color:var(--rosa);font-weight:600;line-height:1.45;font-size:13px}
 .preview{position:relative;width:100%;aspect-ratio:16/9;background:#000 repeating-conic-gradient(#151515 0 25%,#0d0d0d 0 50%) 0 0/20px 20px;border:1px solid var(--borde);border-radius:8px;overflow:hidden}
 .preview iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
-.siguiente{width:100%;padding:16px;font-size:15px}
+.siguiente{flex:1;min-width:0;padding:12px 14px;font-size:14px;white-space:normal;line-height:1.25;text-align:left}
 .atajos{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
 .registro{font-size:12px;color:var(--tenue);line-height:1.6;max-height:180px;overflow:auto}
 .registro div{border-bottom:1px solid #1b1b1b}
@@ -125,22 +125,24 @@ code{background:#0b0b0b;padding:2px 6px;border-radius:4px;font-size:12px}
     </div>
   </header>
   <nav id="nav">
-    <button data-tab="vivo" class="on">En vivo <kbd>1</kbd></button>
-    <button data-tab="cat">Categorías <kbd>2</kbd></button>
-    <button data-tab="vid">Videos y clips <kbd>3</kbd></button>
-    <button data-tab="vot">Votaciones <kbd>4</kbd></button>
-    <button data-tab="glo">Globos <kbd>5</kbd></button>
-    <button data-tab="rul">Ruleta <kbd>6</kbd></button>
-    <button data-tab="adi">Trivia y pinturillo <kbd>7</kbd></button>
+    <button data-tab="gui" class="on">Guion del show <kbd>1</kbd></button>
+    <button data-tab="vivo">En vivo <kbd>2</kbd></button>
+    <button data-tab="cat">Categorías <kbd>3</kbd></button>
+    <button data-tab="vid">Videos y clips <kbd>4</kbd></button>
+    <button data-tab="vot">Votaciones <kbd>5</kbd></button>
+    <button data-tab="glo">Globos <kbd>6</kbd></button>
+    <button data-tab="rul">Ruleta <kbd>7</kbd></button>
+    <button data-tab="adi">Trivia y pinturillo <kbd>8</kbd></button>
     <div class="sep"></div>
-    <button data-tab="chat">Chat <kbd>8</kbd></button>
-    <button data-tab="aj">Ajustes <kbd>9</kbd></button>
+    <button data-tab="chat">Chat <kbd>9</kbd></button>
+    <button data-tab="aj">Ajustes <kbd>0</kbd></button>
   </nav>
   <main id="main"></main>
   <aside>
     <div class="pantalla"><div class="et">EN PANTALLA AHORA</div><div class="que" id="sQue">-</div><div class="det" id="sDet"></div></div>
     <div class="preview"><iframe id="preview" title="Vista previa del overlay"></iframe></div>
-    <button class="btn prim siguiente" id="btnSig">Siguiente paso</button>
+    <div class="fila" style="flex-wrap:nowrap;gap:6px"><button class="btn" id="btnAtras" title="Flecha izquierda" style="padding:16px 12px">Atrás</button><button class="btn prim siguiente" id="btnSig" title="Espacio o flecha derecha">Siguiente paso</button></div>
+    <div class="nota" id="sigInfo" style="margin:-4px 0 0"></div>
     <div class="atajos">
       <button class="btn chico" data-rapido="inicio">Inicio</button>
       <button class="btn chico" data-rapido="pausa">Pausa</button>
@@ -148,9 +150,11 @@ code{background:#0b0b0b;padding:2px 6px;border-radius:4px;font-size:12px}
       <button class="btn chico" data-rapido="volver">Volver</button>
       <button class="btn chico" data-rapido="creditos">Créditos</button>
       <button class="btn chico" data-rapido="lt">Lower third</button>
+      <button class="btn chico" data-rapido="final">Imagen final</button>
+      <button class="btn chico" data-acc="rapGuion">Ver guion</button>
     </div>
     <div class="card" style="margin:0"><h3>Registro</h3><div class="registro" id="registro"></div></div>
-    <p class="nota" style="margin:0">Atajos: <b>Espacio</b> siguiente paso · <b>P</b> pánico · <b>1-9</b> pestañas. No funcionan mientras escribes.</p>
+    <p class="nota" style="margin:0">Atajos: <b>Espacio</b> o <b>flecha derecha</b> siguiente · <b>flecha izquierda</b> atrás · <b>P</b> pánico · <b>1-0</b> pestañas. No funcionan mientras escribes.</p>
   </aside>
 </div>
 
@@ -177,7 +181,7 @@ code{background:#0b0b0b;padding:2px 6px;border-radius:4px;font-size:12px}
    pub/*  : lo lee el overlay (solo lo que se muestra en pantalla)
    ===================================================================== */
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-const SECCIONES = ['categorias', 'videos', 'votos', 'globos', 'ruleta', 'adivina', 'vivo'];
+const SECCIONES = ['categorias', 'videos', 'votos', 'globos', 'ruleta', 'adivina', 'vivo', 'guion'];
 const CATS_INICIALES = ['LOS MEJORES MADRUGADORES', 'LOS MEJORES VIPS', 'REYES DE RACHA', 'EL MÁS GRACIOSO', 'EL MÁS CREATIVO', 'EL MÁS BESTIA', 'LOS MÁS FIELES', 'EL MÁS SABOTEADOR', 'BUILDS PECULIARES', 'LA MÁS BONITA', 'EL MEJOR GAAAA', 'LAS MEJORES BIENVENIDAS', 'EL MÁS ANÓNIMO', 'EL MEJOR RAIDER', 'EL MÁS ASUSTADOR', 'EL MEJOR SACRIFICIO', 'EL MÁS LIGADOR', 'BEST MODS', 'MENCIÓN HONROSA'];
 const INICIAL = {
   categorias: CATS_INICIALES.map(n => ({ id:uid(), nombre:n, desc:'', presenta:'', premio:'', nominados:'', ganadores:'', mostrarNom:true, unoPorUno:true, vivo:{ fase:'', rev:0 } })),
@@ -189,12 +193,13 @@ const INICIAL = {
     { id:uid(), modo:'trivia', sobre:'Trivia Dead by Daylight', titulo:'¿Quién es este killer?', pregunta:'Escribe su nombre en el chat', respuestas:'Ghostface | ghost face', img:'', efecto:'silueta', zoom:7, zx:50, zy:40, tiempo:45, puntos:3 },
     { id:uid(), modo:'pinturillo', sobre:'Pinturillo', titulo:'¿Qué está dibujando?', pregunta:'', respuestas:'murcielago', img:'', efecto:'normal', zoom:7, zx:50, zy:50, tiempo:90, puntos:2 }
   ], tolerancia:true, frase:true, ranking:{}, sel:null },
-  vivo: { titulo:{ sobre:'BIENVENIDOS', titulo:'BLOODY AWARDS 2026', sub:'La premiación de la comunidad', estilo:'' }, lt:{ titulo:'Genry', sub:'Host · BLOODSITAX' }, cuentaMin:10, cuentaTexto:'EL EVENTO COMIENZA EN', creditosDur:70, bots:'nightbot\nstreamelements\nstreamlabs\nmoobot\nfossabot\nwizebot\nsery_bot\nbotrixoficial\nkofistreambot\nsoundalerts' }
+  guion: { items:[], pos:-1 },
+  vivo: { titulo:{ sobre:'BIENVENIDOS', titulo:'BLOODYS AWARDS 2026', sub:'La premiación de la comunidad', estilo:'' }, lt:{ titulo:'Genry', sub:'Host · BLOODSITAX' }, cuentaMin:10, cuentaTexto:'EL EVENTO COMIENZA EN', creditosDur:70, bots:'nightbot\nstreamelements\nstreamlabs\nmoobot\nfossabot\nwizebot\nsery_bot\nbotrixoficial\nkofistreambot\nsoundalerts' }
 };
-const AJ_INICIAL = { evento:'BLOODY AWARDS', anio:'2026', efectos:1, sonido:true, volumen:.6, imgInicio:'assets/inicio.jpg' };
+const AJ_INICIAL = { evento:'BLOODYS AWARDS', anio:'2026', efectos:1, sonido:true, volumen:.6, imgInicio:'assets/inicio.jpg', imgFinal:'assets/final.jpg', logo:'', trofeo:'', fondo:'', suspenso:2.5, sfx:{ redoble:'', ganador:'', globo:'', acierto:'', whoosh:'' } };
 let P = clonar(INICIAL), AJ = clonar(AJ_INICIAL);
 let ESCENA = null, ANTERIOR = null, PUB_GLOBOS = null, LT = null;
-let tab = 'vivo', catSel = null, vidDur = {};
+let tab = 'gui', catSel = null, vidDur = {};
 const escritoLocal = {};
 
 /* ---------- Guardado con antirrebote ---------- */
@@ -237,7 +242,7 @@ function ganadoresDe(c){
 function estadoCat(c){ const g = ganadoresDe(c).length, v = c.vivo || {}; if(!v.fase) return { t:'Pendiente', cl:'' }; if(v.fase === 'ganadores' && v.rev >= g) return { t:'Revelada', cl:'ok' }; return { t:'En curso', cl:'esp' }; }
 function payloadCat(c){
   const i = P.categorias.indexOf(c), v = c.vivo || { fase:'titulo', rev:0 }, gan = ganadoresDe(c);
-  return { tipo:'categoria', clave:'cat:' + c.id, catId:c.id, num:i + 1, total:P.categorias.length, nombre:c.nombre, desc:c.desc, presenta:c.presenta, premio:c.premio,
+  return { tipo:'categoria', clave:'cat:' + c.id, catId:c.id, num:i + 1, total:P.categorias.length, nombre:c.nombre, desc:c.desc, img:c.img || '', presenta:c.presenta, premio:c.premio,
     fase:v.fase || 'titulo', nominados:v.fase === 'titulo' ? [] : parsePersonas(c.nominados), ganadores:v.fase === 'ganadores' ? gan.slice(0, v.rev) : [], totalGanadores:gan.length };
 }
 function catEnPantalla(){ return ESCENA && ESCENA.tipo === 'categoria' ? P.categorias.find(c => c.id === ESCENA.catId) : null; }
@@ -309,6 +314,7 @@ function vistaCategorias(){
         <div class="fila"><div class="col" style="flex:2"><label class="l">Nombre</label><input type="text" data-c="nombre" value="${esc(c.nombre)}"></div></div>
         <div class="fila"><div class="col"><label class="l">Descripción (opcional)</label><input type="text" data-c="desc" value="${esc(c.desc)}" placeholder="Para quien siempre está a primera hora en el stream"></div></div>
         <div class="fila"><div class="col"><label class="l">Presentado por (opcional)</label><input type="text" data-c="presenta" value="${esc(c.presenta)}" placeholder="Un mod, un amigo o una parodia de patrocinador"></div><div class="col"><label class="l">Texto de premio (opcional)</label><input type="text" data-c="premio" value="${esc(c.premio)}" placeholder="Vacío si el premio sale del globo"></div></div>
+        <div class="fila"><div class="col"><label class="l">Imagen o ícono de la categoría (opcional, PNG sin fondo)</label><input type="text" data-c="img" value="${esc(c.img || '')}" placeholder="assets/categorias/madrugadores.png"></div></div>
         <div class="fila"><div class="col"><label class="l">Nominados: uno por línea · nombre | nota | url de imagen</label><textarea data-c="nominados" rows="6" placeholder="Kizashi_saya | 312 raids | https://...">${esc(c.nominados)}</textarea></div>
         <div class="col"><label class="l">Ganadores: uno por línea (en el orden en que se revelan)</label><textarea data-c="ganadores" rows="6" class="secreto" placeholder="Si coincide con un nominado, usa su foto y su nota">${esc(c.ganadores)}</textarea></div></div>
         <div class="fila"><label class="check"><input type="checkbox" data-c="mostrarNom" ${c.mostrarNom !== false ? 'checked' : ''}> Mostrar nominados antes de revelar</label><label class="check"><input type="checkbox" data-c="unoPorUno" ${c.unoPorUno !== false ? 'checked' : ''}> Revelar ganadores uno por uno</label></div>
@@ -427,24 +433,29 @@ const Globos = {
     while(pr.length < total) pr.push({ premio:P.globos.relleno || 'Sorpresa', especial:false, relleno:true });
     const mezcla = barajar(pr), asign = {}; mezcla.forEach((p, i) => asign[i + 1] = p);
     P.globos.total = total; P.globos.asign = asign; P.globos.entregas = []; guardar('globos');
-    DB.set('pub/globos', { total, lista:{}, turno:null, revelar:null });
+    DB.set('pub/globos', { total, lista:{}, turno:null, turnoCat:null, revelar:null, quedan:!!P.globos.quedan, premios:pr.map(x => ({ p:x.premio, e:!!x.especial })) });
     log(`Globos mezclados y sellados: ${total}`); pintar();
   },
   restantes(){ const pub = (PUB_GLOBOS && PUB_GLOBOS.lista) || {}, a = P.globos.asign || {}, c = {}; for(const k in a) if(!(pub[k] && pub[k].r)) c[a[k].premio] = (c[a[k].premio] || 0) + 1; return c; },
-  llamar(item){ P.globos.turnoId = item ? item.id : null; guardar('globos'); DB.update('pub/globos', { turno:item ? item.n : null }); if(item){ log('Turno de globo: ' + item.n); if(!Chat.quiere) Chat.conectar(); } if(!ESCENA || ESCENA.tipo !== 'globos') this.mostrar(); pintar(); },
-  mostrar(){ mostrar({ tipo:'globos', clave:'globos', titulo:P.globos.titulo, sobre:P.globos.sobre }); },
+  llamar(item){ P.globos.turnoId = item ? item.id : null; guardar('globos'); DB.update('pub/globos', { turno:item ? item.n : null, turnoCat:item ? (item.cat || null) : null }); if(item){ log('Turno de globo: ' + item.n); if(!Chat.quiere) Chat.conectar(); } if(!ESCENA || ESCENA.tipo !== 'globos' || ESCENA.vista !== 'tablero') this.vista('tablero'); pintar(); },
+  llamarNombre(n, cat){ let x = P.globos.cola.find(y => !y.hecho && normalizar(y.n) === normalizar(n)); if(!x){ const hecho = P.globos.cola.find(y => y.hecho && normalizar(y.n) === normalizar(n) && y.cat === cat); if(hecho) return toast(n + ' ya reventó su globo'); x = { id:uid(), n, cat:cat || '', hecho:false }; P.globos.cola.push(x); } this.llamar(x); },
+  llamarSiguiente(){ const x = P.globos.cola.find(y => !y.hecho); if(!x) return toast('No hay nadie pendiente en la cola de globos'); this.llamar(x); },
+  // Publica la lista de premios (sin decir dónde está cada uno) para globos sellados antes de esta versión
+  asegurarPremios(){ if(P.globos.asign && !(PUB_GLOBOS && PUB_GLOBOS.premios)){ const pr = Object.values(P.globos.asign).map(x => ({ p:x.premio, e:!!x.especial })).sort((a, b) => a.p.localeCompare(b.p)); DB.update('pub/globos', { premios:pr }); } },
+  vista(v){ if(!P.globos.asign) return toast('Primero mezcla y sella los globos'); this.asegurarPremios(); mostrar({ tipo:'globos', clave:'globos', vista:v, semilla:v === 'mezcla' ? azar(2e9) : (ESCENA && ESCENA.semilla) || null, titulo:P.globos.titulo, sobre:P.globos.sobre }, true); },
+  mostrar(){ this.vista('tablero'); },
   reventar(n, quien){
     const a = P.globos.asign; if(!a) return toast('Primero mezcla y sella los globos');
     const pub = (PUB_GLOBOS && PUB_GLOBOS.lista) || {}; if(pub[n] && pub[n].r) return toast('Ese globo ya se reventó');
     const p = a[n]; if(!p) return;
     const turno = P.globos.cola.find(x => x.id === P.globos.turnoId);
     quien = quien != null ? quien : (turno ? turno.n : '');
-    const up = {}; up['lista/' + n] = { r:1, premio:p.premio, quien, especial:!!p.especial }; up.revelar = { id:uid(), n, quien, premio:p.premio, especial:!!p.especial, t:DB.ahora() }; up.turno = null;
+    const up = {}; up['lista/' + n] = { r:1, premio:p.premio, quien, especial:!!p.especial, t:DB.ahora() }; up.revelar = { id:uid(), n, quien, premio:p.premio, especial:!!p.especial, t:DB.ahora() }; up.turno = null; up.turnoCat = null;
     DB.update('pub/globos', up);
     P.globos.entregas.push({ id:uid(), quien, cat:turno ? turno.cat : '', globo:n, premio:p.premio, entregado:false, contacto:'' });
     if(turno){ turno.hecho = true; P.globos.turnoId = null; }
     guardar('globos'); log(`Globo ${n}: ${quien || 'sin nombre'} ganó ${p.premio}`);
-    if(!ESCENA || ESCENA.tipo !== 'globos') this.mostrar();
+    if(!ESCENA || ESCENA.tipo !== 'globos' || ESCENA.vista !== 'tablero') this.vista('tablero');
     pintar();
   },
   revelarTodos(){ const a = P.globos.asign || {}, pub = (PUB_GLOBOS && PUB_GLOBOS.lista) || {}, up = {}; for(const k in a) if(!(pub[k] && pub[k].r)) up['lista/' + k] = { r:1, premio:a[k].premio, quien:'', especial:!!a[k].especial }; up.revelar = null; up.turno = null; DB.update('pub/globos', up); log('Se revelaron los globos restantes'); },
@@ -473,7 +484,9 @@ function vistaGlobos(){
     <div class="card"><h3>Quedan</h3>${a ? Object.entries(rest).sort((x, y) => y[1] - x[1]).map(([p, c]) => `<div class="fila" style="justify-content:space-between"><span>${esc(p)}</span><b>${c}</b></div>`).join('') || '<p class="nota">Ya no quedan globos.</p>' : '<p class="nota">Sella los globos para ver el inventario.</p>'}</div>
   </div><div>
     <div class="card" style="border-color:${viva ? 'var(--neon)' : 'var(--borde)'}"><h3>En vivo ${viva ? '<span class="chip vivo">EN PANTALLA</span>' : ''}</h3>
-      <div class="fila"><button class="btn prim" data-acc="gloMostrar">Mostrar globos en pantalla</button><button class="btn" data-acc="gloTurnoNo" ${turno ? '' : 'disabled'}>Quitar turno</button><button class="btn" data-acc="gloOcultarRev">Quitar cartel de premio</button><button class="btn peligro" data-acc="gloTodos">Revelar los restantes</button></div>
+      <div class="pasos"><button class="btn ${viva && ESCENA.vista === 'premios' ? 'activo' : ''}" data-acc="gloVista" data-v="premios">Mostrar premios${Object.keys(pub).length ? ' (con los que ya salieron)' : ''}</button><button class="btn ${viva && ESCENA.vista === 'mezcla' ? 'activo' : ''}" data-acc="gloVista" data-v="mezcla">Animación de mezcla</button><button class="btn prim ${viva && ESCENA.vista === 'tablero' ? 'activo' : ''}" data-acc="gloVista" data-v="tablero">Mostrar tablero de globos</button><button class="btn" data-acc="gloSiguiente">Llamar al siguiente de la cola</button></div>
+      <div class="fila"><label class="check"><input type="checkbox" data-g="quedan" ${g.quedan ? 'checked' : ''}> Mostrar "quedan" debajo del tablero</label></div>
+      <div class="fila"><button class="btn" data-acc="gloTurnoNo" ${turno ? '' : 'disabled'}>Quitar turno</button><button class="btn" data-acc="gloOcultarRev">Quitar cartel de premio</button><button class="btn peligro" data-acc="gloTodos">Revelar los restantes</button></div>
       <p class="nota">${turno ? `Turno de <b style="color:#fff">${esc(turno.n)}</b> (${esc(turno.cat || 'sin categoría')}). Escuchando sus números en el chat.` : 'Sin turno. Llama a alguien desde la cola.'}</p>
       <div class="rejilla-globos" style="margin-top:12px">${Array.from({ length:g.total }, (_, i) => { const k = i + 1, r = pub[k] && pub[k].r; return `<button data-acc="gloReventar" data-n="${k}" class="${r ? 'rev' : ''}">${k}${r ? `<span class="pr">${esc(pub[k].premio)}</span>` : ''}</button>`; }).join('')}</div>
     </div>
@@ -608,6 +621,145 @@ function vistaAdivina(){
 }
 
 /* =====================================================================
+   GUION (tipo presentación: Siguiente y Atrás)
+   Cada elemento del guion se convierte en uno o varios pasos.
+   ===================================================================== */
+const TIPOS_GUION = [
+  ['cuenta', 'Inicio con cuenta regresiva'], ['inicio', 'Inicio (imagen de portada)'], ['titulo', 'Título libre'], ['lt', 'Lower third'],
+  ['categoria', 'Categoría'], ['globos', 'Ronda de globos'], ['globosPremios', 'Globos: premios en juego'], ['globosMezcla', 'Globos: animación de mezcla'],
+  ['video', 'Video'], ['votacion', 'Votación'], ['adivina', 'Trivia o pinturillo'], ['ruleta', 'Ruleta'], ['ranking', 'Ranking'],
+  ['limpio', 'Limpio (solo cámara)'], ['pausa', 'Pausa'], ['creditos', 'Créditos'], ['final', 'Imagen final']
+];
+const nombreTipo = t => (TIPOS_GUION.find(x => x[0] === t) || [, t])[1];
+function mostrarRanking(){ mostrar({ tipo:'ranking', clave:'ranking:' + Date.now(), titulo:'Ranking del evento', filas:Object.entries(P.adivina.ranking || {}).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([n, p]) => ({ n, p })) }); }
+function pasosGuion(){
+  const out = [];
+  P.guion.items.forEach((it, ii) => {
+    const add = (etq, run, accion) => out.push({ item:it.id, ii, etq, run, accion:!!accion });
+    switch(it.tipo){
+      case 'inicio': add('Inicio', () => rapido('inicio')); break;
+      case 'cuenta': add(`Inicio con cuenta regresiva (${P.vivo.cuentaMin} min)`, () => mostrar({ tipo:'inicio', clave:'inicio:' + Date.now(), cuenta:DB.ahora() + (Number(P.vivo.cuentaMin) || 10) * 60000, cuentaTexto:P.vivo.cuentaTexto }), true); break;
+      case 'titulo': add('Título: ' + (it.titulo || ''), () => mostrar({ tipo:'titulo', clave:'titulo:' + Date.now(), sobre:it.sobre, titulo:it.titulo, sub:it.sub, estilo:it.estilo })); break;
+      case 'lt': add('Lower third: ' + (it.titulo || ''), () => DB.set('pub/lt', { visible:true, titulo:it.titulo, sub:it.sub })); add('Ocultar lower third', () => DB.set('pub/lt', { visible:false })); break;
+      case 'categoria': {
+        const c = P.categorias.find(x => x.id === it.ref);
+        if(!c){ add('(categoría borrada)', () => toast('Esa categoría ya no existe')); break; }
+        const noms = parsePersonas(c.nominados), gan = ganadoresDe(c), n = gan.length;
+        const ir = (fase, rev) => () => { c.vivo = { fase, rev }; catSel = c.id; guardar('categorias'); mostrar(payloadCat(c), false); };
+        add(c.nombre + ': título', ir('titulo', 0));
+        if(noms.length && c.mostrarNom !== false) add(c.nombre + ': nominados', ir('nominados', 0));
+        if(!n) add(c.nombre + ': (faltan los ganadores)', () => toast('Escribe los ganadores de ' + c.nombre));
+        else if(c.unoPorUno !== false && n > 1) for(let k = 1; k <= n; k++) add(`${c.nombre}: ganador ${k} de ${n}`, ir('ganadores', k));
+        else add(c.nombre + (n > 1 ? ': revelar ganadores' : ': revelar ganador'), ir('ganadores', n));
+        break;
+      }
+      case 'globos': {
+        add('Globos: tablero', () => Globos.vista('tablero'));
+        const turnos = [];
+        (it.cats || []).forEach(cid => { const c = P.categorias.find(x => x.id === cid); if(c) ganadoresDe(c).forEach(g => turnos.push({ n:g.n, cat:c.nombre })); });
+        if(turnos.length) turnos.forEach(x => add(`Globos: turno de ${x.n}`, () => Globos.llamarNombre(x.n, x.cat), true));
+        else add('Globos: llamar al siguiente de la cola', () => Globos.llamarSiguiente(), true);
+        add('Globos: premios que quedan', () => Globos.vista('premios'));
+        break;
+      }
+      case 'globosPremios': add('Globos: premios en juego', () => Globos.vista('premios')); break;
+      case 'globosMezcla': add('Globos: mezclar premios', () => Globos.vista('mezcla'), true); add('Globos: tablero', () => Globos.vista('tablero')); break;
+      case 'video': { const v = P.videos.find(x => x.id === it.ref); add('Video: ' + (v ? v.titulo : '(borrado)'), () => v ? reproducir(v) : toast('Ese video ya no existe')); break; }
+      case 'votacion': {
+        const v = P.votos.lista.find(x => x.id === it.ref);
+        if(!v){ add('(votación borrada)', () => toast('Esa votación ya no existe')); break; }
+        add(`Votación: mostrar "${v.pregunta}"`, () => { P.votos.sel = v.id; Votos.mostrar(v); });
+        add('Votación: abrir', () => { P.votos.sel = v.id; Votos.abrir(v); }, true);
+        add('Votación: anunciar ganador', () => { P.votos.sel = v.id; (Votos.id === v.id ? Promise.resolve() : Votos.cargar(v)).then(() => Votos.ganador(v)); });
+        break;
+      }
+      case 'adivina': {
+        const a = P.adivina.items.find(x => x.id === it.ref);
+        if(!a){ add('(trivia borrada)', () => toast('Esa trivia ya no existe')); break; }
+        const nom = a.modo === 'pinturillo' ? 'Pinturillo' : 'Trivia';
+        add(`${nom}: lanzar "${a.titulo}"`, () => { P.adivina.sel = a.id; Adiv.lanzar(a); }, true);
+        add(`${nom}: revelar respuesta si nadie acertó`, () => { if(Adiv.activo === a.id && Adiv.escuchando) Adiv.revelar(a); });
+        break;
+      }
+      case 'ruleta': add('Ruleta: mostrar', () => Ruleta.mostrar()); add('Ruleta: girar', () => Ruleta.girar(), true); break;
+      case 'ranking': add('Ranking del evento', mostrarRanking); break;
+      case 'limpio': add('Limpio (solo cámara)', () => rapido('limpio')); break;
+      case 'pausa': add('Pausa', () => rapido('pausa')); break;
+      case 'creditos': add('Créditos', () => rapido('creditos')); break;
+      case 'final': add('Imagen final', () => rapido('final')); break;
+    }
+  });
+  return out;
+}
+const Guion = {
+  ir(i){
+    const ps = pasosGuion(); if(i < 0 || i >= ps.length) return;
+    P.guion.pos = i; guardar('guion');
+    try{ ps[i].run(); }catch(e){ toast('Error en el paso: ' + e.message); }
+    log(`Guion ${i + 1}/${ps.length}: ${ps[i].etq}`); pintarSiguiente(); if(tab === 'gui') pintar();
+  },
+  siguiente(){ const ps = pasosGuion(); if(!ps.length) return toast('El guion está vacío'); if(P.guion.pos + 1 >= ps.length) return toast('Llegaste al final del guion'); this.ir(P.guion.pos + 1); },
+  atras(){
+    const ps = pasosGuion(), i = P.guion.pos - 1; if(i < 0) return toast('Es el primer paso');
+    // Los pasos de acción (girar, abrir votación, lanzar trivia...) no se repiten al regresar
+    if(ps[i].accion){ P.guion.pos = i; guardar('guion'); toast('Paso de acción, no se repite: ' + ps[i].etq); pintarSiguiente(); if(tab === 'gui') pintar(); return; }
+    this.ir(i);
+  },
+  sugerido(){
+    const it = [], add = (tipo, extra) => it.push(Object.assign({ id:uid(), tipo }, extra || {}));
+    add('cuenta'); add('titulo', { sobre:'BIENVENIDOS', titulo:`${AJ.evento} ${AJ.anio}`, sub:'La premiación de la comunidad', estilo:'' }); add('lt', { titulo:P.vivo.lt.titulo, sub:P.vivo.lt.sub });
+    P.videos.filter(v => /cold|intro|apertura/i.test(v.titulo)).forEach(v => add('video', { ref:v.id }));
+    add('globosPremios'); add('globosMezcla');
+    const triv = P.adivina.items.filter(x => x.modo !== 'pinturillo'), pint = P.adivina.items.filter(x => x.modo === 'pinturillo'), cats = P.categorias;
+    for(let b = 0, bi = 0; b < cats.length; b += 4, bi++){
+      const bloque = cats.slice(b, b + 4); bloque.forEach(c => add('categoria', { ref:c.id })); add('globos', { cats:bloque.map(c => c.id) });
+      if(bi === 0 && triv[0]) add('adivina', { ref:triv[0].id });
+      if(bi === 1 && P.votos.lista[0]) add('votacion', { ref:P.votos.lista[0].id });
+      if(bi === 2 && pint[0]) add('adivina', { ref:pint[0].id });
+      if(bi === 3 && triv[1]) add('adivina', { ref:triv[1].id });
+    }
+    add('ranking'); add('ruleta'); add('creditos'); add('final');
+    P.guion = { items:it, pos:-1 }; guardar('guion'); pintar(); toast('Guion sugerido creado');
+  }
+};
+function opcionesRef(tipo, sel){
+  const op = (v, t) => `<option value="${v}" ${v === sel ? 'selected' : ''}>${esc(t)}</option>`;
+  if(tipo === 'categoria') return P.categorias.map((c, i) => op(c.id, `${i + 1}. ${c.nombre}`)).join('');
+  if(tipo === 'video') return P.videos.map(v => op(v.id, v.titulo)).join('');
+  if(tipo === 'votacion') return P.votos.lista.map(v => op(v.id, v.pregunta)).join('');
+  if(tipo === 'adivina') return P.adivina.items.map(a => op(a.id, (a.modo === 'pinturillo' ? 'Pinturillo: ' : 'Trivia: ') + a.titulo)).join('');
+  return '';
+}
+let guionNuevo = 'categoria';
+function vistaGuion(){
+  const ps = pasosGuion(), pos = P.guion.pos, act = ps[pos], sig = ps[pos + 1];
+  const conRef = ['categoria', 'video', 'votacion', 'adivina'];
+  return `<h2>Guion del show</h2><p class="sub">Arma el orden de todo el evento como una presentación. En vivo solo usas <b>Siguiente</b> (Espacio o flecha derecha) y <b>Atrás</b> (flecha izquierda). Los pasos de acción, como girar la ruleta o abrir una votación, no se repiten al regresar.</p>
+  <div class="card" style="border-color:var(--neon)"><div class="fila" style="align-items:stretch">
+    <button class="btn grande" data-acc="guiAtras" style="min-width:140px">Atrás</button>
+    <div style="flex:1;min-width:260px"><div class="nota" style="margin:0">PASO ${pos + 1 > 0 ? pos + 1 : '-'} DE ${ps.length}</div><div style="font-weight:800;font-size:17px;margin:4px 0">${act ? esc(act.etq) : 'Sin empezar'}</div><div class="nota" style="margin:0">Siguiente: <b style="color:#fff">${sig ? esc(sig.etq) : 'fin del guion'}</b></div></div>
+    <button class="btn prim grande" data-acc="guiSig" style="min-width:200px">Siguiente</button></div></div>
+  <div class="dos" style="grid-template-columns:1fr 1fr">
+    <div><div class="card"><h3>Elementos del guion (${P.guion.items.length})</h3>
+      <div class="lista">${P.guion.items.map((it, i) => {
+        const enCurso = act && act.item === it.id;
+        let det = '';
+        if(conRef.includes(it.tipo)) det = `<select data-gi="ref" style="margin-top:6px">${opcionesRef(it.tipo, it.ref)}</select>`;
+        else if(it.tipo === 'titulo') det = `<div class="fila" style="margin-top:6px"><input type="text" data-gi="sobre" value="${esc(it.sobre || '')}" placeholder="Texto pequeño" style="flex:1"><input type="text" data-gi="titulo" value="${esc(it.titulo || '')}" placeholder="Título" style="flex:2"></div><div class="fila"><input type="text" data-gi="sub" value="${esc(it.sub || '')}" placeholder="Subtítulo" style="flex:2"><select data-gi="estilo" style="flex:1"><option value="" ${!it.estilo ? 'selected' : ''}>Normal</option><option value="premiere" ${it.estilo === 'premiere' ? 'selected' : ''}>World premiere</option></select></div>`;
+        else if(it.tipo === 'lt') det = `<div class="fila" style="margin-top:6px"><input type="text" data-gi="titulo" value="${esc(it.titulo || '')}" placeholder="Nombre" style="flex:1"><input type="text" data-gi="sub" value="${esc(it.sub || '')}" placeholder="Cargo" style="flex:1"></div>`;
+        else if(it.tipo === 'globos') det = `<div class="nota" style="margin:6px 0 4px">Ganadores de estas categorías pasan a reventar su globo:</div><select multiple data-gi="cats" size="4">${P.categorias.map(c => `<option value="${c.id}" ${(it.cats || []).includes(c.id) ? 'selected' : ''}>${esc(c.nombre)}</option>`).join('')}</select>`;
+        return `<div class="item ${enCurso ? 'envivo' : ''}" data-gid="${it.id}" style="display:block;cursor:default"><div class="fila" style="flex-wrap:nowrap"><span class="num">${String(i + 1).padStart(2, '0')}</span><span class="nom">${esc(nombreTipo(it.tipo))}</span><button class="btn chico" data-acc="guiSubir">Subir</button><button class="btn chico" data-acc="guiBajar">Bajar</button><button class="btn chico peligro" data-acc="guiBorrar">Quitar</button></div>${det}</div>`;
+      }).join('') || '<p class="nota">El guion está vacío. Agrega elementos o crea el sugerido.</p>'}</div>
+      <div class="card" style="margin:14px 0 0;background:var(--card2)"><h3>Agregar</h3>
+        <div class="fila"><select id="guiTipo" style="flex:1">${TIPOS_GUION.map(([k, t]) => `<option value="${k}" ${k === guionNuevo ? 'selected' : ''}>${t}</option>`).join('')}</select>${conRef.includes(guionNuevo) ? `<select id="guiRef" style="flex:1">${opcionesRef(guionNuevo)}</select>` : ''}</div>
+        <div class="fila"><button class="btn prim" data-acc="guiAgregar" data-donde="fin">Agregar al final</button><button class="btn" data-acc="guiAgregar" data-donde="aqui">Agregar después del paso actual</button></div></div>
+      <div class="fila" style="margin-top:12px"><button class="btn sec" data-acc="guiSugerido">${P.guion.items.length ? 'Reemplazar por el guion sugerido' : 'Crear guion sugerido'}</button><button class="btn" data-acc="guiReiniciar">Volver al inicio del guion</button></div>
+      <p class="nota">El guion sugerido va por bloques de 4 categorías con una ronda de globos después de cada bloque e intercala trivia, votación y pinturillo. Si cambias ganadores, los pasos se actualizan solos.</p></div></div>
+    <div><div class="card"><h3>Pasos (${ps.length})</h3><div class="lista" style="max-height:70vh;overflow:auto">${ps.map((p, i) => `<div class="item ${i === pos ? 'envivo' : ''} ${i === pos + 1 ? 'sel' : ''}" data-acc="guiIr" data-i="${i}" title="Clic para ir a este paso"><span class="num">${i + 1}</span><span class="nom" style="white-space:normal">${esc(p.etq)}</span>${p.accion ? '<span class="chip esp">Acción</span>' : ''}${i === pos ? '<span class="chip vivo">AHORA</span>' : i === pos + 1 ? '<span class="chip">Sigue</span>' : ''}</div>`).join('') || '<p class="nota">Sin pasos.</p>'}</div></div></div>
+  </div>`;
+}
+
+/* =====================================================================
    EN VIVO, CHAT Y AJUSTES
    ===================================================================== */
 function rapido(q){
@@ -616,6 +768,7 @@ function rapido(q){
   else if(q === 'pausa') mostrar({ tipo:'pausa', clave:'pausa' });
   else if(q === 'limpio') mostrar({ tipo:'limpio', clave:'limpio' });
   else if(q === 'volver'){ if(ANTERIOR) mostrar(Object.assign({}, ANTERIOR, { clave:(ANTERIOR.clave || '') + (ANTERIOR.tipo === 'categoria' || ANTERIOR.tipo === 'votacion' || ANTERIOR.tipo === 'globos' || ANTERIOR.tipo === 'ruleta' ? '' : ':v' + Date.now()) })); else toast('No hay escena anterior'); }
+  else if(q === 'final') mostrar({ tipo:'final', clave:'final:' + Date.now() });
   else if(q === 'creditos') mostrar({ tipo:'creditos', clave:'creditos:' + Date.now(), t0:DB.ahora(), dur:Number(V.creditosDur) || 70, titulo:`Ganadores ${AJ.evento} ${AJ.anio}`, filas:P.categorias.map(c => ({ cat:c.nombre, ganadores:ganadoresDe(c).map(g => g.n) })).filter(f => f.ganadores.length) });
   else if(q === 'lt'){ const vis = !(LT && LT.visible); DB.set('pub/lt', { visible:vis, titulo:V.lt.titulo, sub:V.lt.sub }); log(vis ? 'Lower third: ' + V.lt.titulo : 'Lower third oculto'); }
 }
@@ -689,9 +842,13 @@ function vistaAjustes(){
     <div class="fila"><a class="btn chico" href="${SALA === 'ensayo' ? 'panel.html' : 'panel.html?prueba=1'}${LOCAL && PARAMS.has('local') ? (SALA === 'ensayo' ? '?local=1' : '&local=1') : ''}">Ir al panel de ${SALA === 'ensayo' ? 'EN VIVO' : 'ENSAYO'}</a></div></div>
   <div class="card"><h3>Identidad del evento</h3>
     <div class="fila"><div class="col"><label class="l">Nombre del evento</label><input type="text" data-aj="evento" value="${esc(AJ.evento)}"></div><div class="col"><label class="l">Año</label><input type="text" data-aj="anio" value="${esc(AJ.anio)}"></div></div>
-    <div class="fila"><div class="col"><label class="l">Imagen de inicio (assets/inicio.jpg o una URL; mejor 1920x1080)</label><input type="text" data-aj="imgInicio" value="${esc(AJ.imgInicio)}"></div></div>
+    <div class="fila"><div class="col"><label class="l">Imagen de inicio (1920x1080)</label><input type="text" data-aj="imgInicio" value="${esc(AJ.imgInicio)}"></div><div class="col"><label class="l">Imagen final (1920x1080)</label><input type="text" data-aj="imgFinal" value="${esc(AJ.imgFinal || '')}"></div></div>
+    <div class="fila"><div class="col"><label class="l">Logo (PNG sin fondo, reemplaza el texto de arriba a la izquierda)</label><input type="text" data-aj="logo" value="${esc(AJ.logo || '')}" placeholder="assets/logo.png"></div><div class="col"><label class="l">Trofeo (PNG sin fondo, va a los lados del título)</label><input type="text" data-aj="trofeo" value="${esc(AJ.trofeo || '')}" placeholder="assets/trofeo.png"></div></div>
+    <div class="fila"><div class="col"><label class="l">Fondo del escenario (opcional, se ve tenue)</label><input type="text" data-aj="fondo" value="${esc(AJ.fondo || '')}" placeholder="assets/fondo.jpg"></div><div class="col"><label class="l">Suspenso antes del primer ganador (segundos, 0 = sin suspenso)</label><input type="number" min="0" max="10" step=".5" data-aj="suspenso" value="${AJ.suspenso ?? 2.5}"></div></div>
     <div class="fila"><div class="col"><label class="l">Efectos</label><select data-aj="efectos"><option value="0" ${Number(AJ.efectos) === 0 ? 'selected' : ''}>Apagados (máximo rendimiento)</option><option value="1" ${Number(AJ.efectos) === 1 ? 'selected' : ''}>Normales (recomendado)</option><option value="2" ${Number(AJ.efectos) === 2 ? 'selected' : ''}>Altos</option></select></div>
     <div class="col"><label class="l">Volumen de efectos de sonido</label><input type="range" min="0" max="1" step=".05" data-aj="volumen" value="${AJ.volumen}"></div><div class="col"><label class="check" style="margin-top:22px"><input type="checkbox" data-aj="sonido" ${AJ.sonido ? 'checked' : ''}> Sonidos activados</label></div></div></div>
+  <div class="card"><h3>Sonidos propios (opcional)</h3><p class="nota" style="margin-top:0">Si dejas un campo vacío se usa el sonido generado. Sube los archivos a <code>assets/sonidos/</code> (MP3 u OGG, cortos).</p>
+    <div class="fila">${[['redoble', 'Redoble (suspenso)'], ['ganador', 'Ganador revelado'], ['globo', 'Globo que revienta'], ['acierto', 'Acierto de trivia'], ['whoosh', 'Entrada de títulos']].map(([k, t]) => `<div class="col"><label class="l">${t}</label><input type="text" data-sfx="${k}" value="${esc((AJ.sfx || {})[k] || '')}" placeholder="assets/sonidos/${k}.mp3"></div>`).join('')}</div></div>
   <div class="card"><h3>Respaldo</h3><div class="fila"><button class="btn" data-acc="ajExportar">Descargar respaldo (JSON)</button><label class="btn">Importar respaldo<input type="file" id="ajImportar" accept="application/json" hidden></label>${SALA === 'ensayo' && !LOCAL ? '<button class="btn sec" data-acc="ajCopiarVivo">Copiar todo del ensayo a EN VIVO</button>' : ''}<button class="btn peligro" data-acc="ajReset">Restaurar valores iniciales</button></div>
     <p class="nota">Antes del evento: arma todo en el panel de ensayo, prueba, y copia a en vivo. Así el día del evento todo está limpio.</p></div>
   <div class="card"><h3>Firebase</h3><p class="nota" style="margin-top:0">${LOCAL ? 'Modo local: el overlay solo responde en este mismo navegador.' : `Proyecto <code>${esc(FIREBASE_CONFIG.projectId)}</code>, nodo <code>${esc(RAIZ)}/${esc(SALA)}</code>. Tu UID: <code>${esc(u || 'sin sesión')}</code>`}</p>
@@ -701,7 +858,7 @@ function vistaAjustes(){
 /* =====================================================================
    Pintado general y estado en pantalla
    ===================================================================== */
-const VISTAS = { vivo:vistaVivo, cat:vistaCategorias, vid:vistaVideos, vot:vistaVotos, glo:vistaGlobos, rul:vistaRuleta, adi:vistaAdivina, chat:vistaChat, aj:vistaAjustes };
+const VISTAS = { gui:vistaGuion, vivo:vistaVivo, cat:vistaCategorias, vid:vistaVideos, vot:vistaVotos, glo:vistaGlobos, rul:vistaRuleta, adi:vistaAdivina, chat:vistaChat, aj:vistaAjustes };
 function pintar(){
   const m = $('#main'), y = m.scrollTop;
   m.innerHTML = VISTAS[tab]();
@@ -713,7 +870,7 @@ function pintar(){
 }
 function nombreEscena(e){
   if(!e) return 'Nada';
-  return ({ inicio:'Inicio', titulo:'Título: ' + (e.titulo || ''), pausa:'Pausa', limpio:'Limpio', categoria:'Categoría: ' + (e.nombre || ''), video:'Video: ' + (e.titulo || ''), votacion:'Votación: ' + (e.pregunta || ''), globos:'Globos', ruleta:'Ruleta', adivina:(e.modo === 'pinturillo' ? 'Pinturillo: ' : 'Trivia: ') + (e.titulo || ''), creditos:'Créditos', ranking:'Ranking' })[e.tipo] || e.tipo;
+  return ({ inicio:'Inicio', titulo:'Título: ' + (e.titulo || ''), pausa:'Pausa', limpio:'Limpio', categoria:'Categoría: ' + (e.nombre || ''), video:'Video: ' + (e.titulo || ''), votacion:'Votación: ' + (e.pregunta || ''), globos:'Globos: ' + ({ premios:'premios', mezcla:'mezcla', tablero:'tablero' }[e.vista] || 'tablero'), final:'Imagen final', ruleta:'Ruleta', adivina:(e.modo === 'pinturillo' ? 'Pinturillo: ' : 'Trivia: ') + (e.titulo || ''), creditos:'Créditos', ranking:'Ranking' })[e.tipo] || e.tipo;
 }
 function pintarEstado(){
   const e = ESCENA; $('#sQue').textContent = nombreEscena(e);
@@ -736,7 +893,12 @@ function pasoSiguiente(){
   if(prim) return { t:'Empezar: ' + prim.nombre, fn:() => { catSel = prim.id; catAccion(prim, 'titulo'); } };
   return { t:'Mostrar créditos', fn:() => rapido('creditos') };
 }
-function pintarSiguiente(){ const p = pasoSiguiente(); $('#btnSig').textContent = p.t; }
+function pintarSiguiente(){
+  const ps = pasosGuion();
+  if(ps.length){ const s = ps[P.guion.pos + 1], a = ps[P.guion.pos]; $('#btnSig').textContent = s ? 'Siguiente: ' + s.etq : 'Fin del guion'; $('#sigInfo').innerHTML = `Guion: paso <b>${P.guion.pos + 1}</b> de ${ps.length}${a ? ' · ' + esc(a.etq) : ''}`; $('#btnAtras').disabled = P.guion.pos <= 0; }
+  else { const p = pasoSiguiente(); $('#btnSig').textContent = p.t; $('#sigInfo').textContent = 'Sin guion: el botón sigue las categorías.'; $('#btnAtras').disabled = true; }
+}
+function siguiente(){ if(pasosGuion().length) Guion.siguiente(); else pasoSiguiente().fn(); }
 
 /* ---------- Eventos ---------- */
 function campo(el){ return el.type === 'checkbox' ? el.checked : el.type === 'number' || el.type === 'range' ? Number(el.value) : el.value; }
@@ -746,7 +908,10 @@ document.addEventListener('input', e => {
   else if(d.v !== undefined){ const v = P.videos.find(x => x.id === el.closest('tr').dataset.id); v[d.v] = campo(el); guardar('videos'); }
   else if(d.vt !== undefined){ const v = Votos.actual(); v[d.vt] = campo(el); guardar('votos'); }
   else if(d.op !== undefined){ const v = Votos.actual(); v.opciones[Number(el.closest('tr').dataset.i)][d.op] = campo(el); guardar('votos'); if(d.op === 'video') pintar(); }
-  else if(d.g !== undefined){ P.globos[d.g] = campo(el); guardar('globos'); }
+  else if(d.g !== undefined){ P.globos[d.g] = campo(el); guardar('globos'); if(d.g === 'quedan') DB.update('pub/globos', { quedan:!!P.globos.quedan }); }
+  else if(d.gi !== undefined){ const it = P.guion.items.find(x => x.id === el.closest('[data-gid]').dataset.gid); it[d.gi] = d.gi === 'cats' ? Array.from(el.selectedOptions).map(o => o.value) : campo(el); guardar('guion'); if(d.gi === 'ref' || d.gi === 'cats') pintar(); }
+  else if(el.id === 'guiTipo'){ guionNuevo = el.value; pintar(); }
+  else if(d.sfx !== undefined){ AJ.sfx = AJ.sfx || {}; AJ.sfx[d.sfx] = el.value.trim(); guardarAj(); }
   else if(d.en !== undefined){ const en = P.globos.entregas.find(x => x.id === el.closest('tr').dataset.id); en[d.en] = campo(el); guardar('globos'); }
   else if(d.r !== undefined){ P.ruleta[d.r] = campo(el); guardar('ruleta'); if(d.r === 'texto'){ const c = $('#rulCuenta'); if(c) c.textContent = Ruleta.items().length; } }
   else if(d.a !== undefined){ const it = Adiv.item(); it[d.a] = campo(el); guardar('adivina'); if(d.a === 'modo' || d.a === 'efecto') pintar(); if(d.a === 'titulo'){ const n = $(`.item[data-id="${it.id}"] .nom`); if(n) n.textContent = el.value; } }
@@ -803,6 +968,19 @@ document.addEventListener('click', e => {
     case 'votBorrar': confirmar(b, () => { P.votos.lista = P.votos.lista.filter(x => x.id !== P.votos.sel); P.votos.sel = null; guardar('votos'); pintar(); }); break;
     case 'gloSellar': if(P.globos.asign) confirmar(b, () => Globos.sellar(), 'Sí, mezclar de nuevo'); else Globos.sellar(); break;
     case 'gloMostrar': Globos.mostrar(); break;
+    case 'gloVista': Globos.vista(b.dataset.v); break;
+    case 'gloSiguiente': Globos.llamarSiguiente(); break;
+    case 'guiSig': Guion.siguiente(); break;
+    case 'guiAtras': Guion.atras(); break;
+    case 'guiIr': Guion.ir(Number(b.dataset.i)); break;
+    case 'guiSugerido': if(P.guion.items.length) confirmar(b, () => Guion.sugerido(), 'Sí, reemplazar'); else Guion.sugerido(); break;
+    case 'guiReiniciar': P.guion.pos = -1; guardar('guion'); pintar(); pintarSiguiente(); break;
+    case 'guiAgregar': { const tipo = $('#guiTipo').value, ref = $('#guiRef') ? $('#guiRef').value : undefined; if(['categoria', 'video', 'votacion', 'adivina'].includes(tipo) && !ref) return toast('Primero crea ese elemento en su pestaña');
+      const it = { id:uid(), tipo, ref }; if(tipo === 'titulo') Object.assign(it, { sobre:'', titulo:'NUEVO TÍTULO', sub:'', estilo:'' }); if(tipo === 'lt') Object.assign(it, { titulo:P.vivo.lt.titulo, sub:P.vivo.lt.sub }); if(tipo === 'globos') it.cats = [];
+      if(b.dataset.donde === 'aqui' && P.guion.pos >= 0){ const ps = pasosGuion(), cur = ps[P.guion.pos]; P.guion.items.splice(cur ? cur.ii + 1 : P.guion.items.length, 0, it); } else P.guion.items.push(it);
+      guardar('guion'); pintar(); break; }
+    case 'guiSubir': case 'guiBajar': { const id = b.closest('[data-gid]').dataset.gid, L = P.guion.items, k = L.findIndex(x => x.id === id), j = acc === 'guiSubir' ? k - 1 : k + 1; if(j >= 0 && j < L.length){ [L[k], L[j]] = [L[j], L[k]]; guardar('guion'); pintar(); } break; }
+    case 'guiBorrar': confirmar(b, () => { P.guion.items = P.guion.items.filter(x => x.id !== b.closest('[data-gid]').dataset.gid); guardar('guion'); pintar(); }, 'Quitar'); break;
     case 'gloReventar': if(!b.classList.contains('rev')) Globos.reventar(Number(b.dataset.n)); break;
     case 'gloLlamar': Globos.llamar(P.globos.cola.find(x => x.id === b.closest('tr').dataset.id)); break;
     case 'gloTurnoNo': Globos.llamar(null); break;
@@ -822,10 +1000,11 @@ document.addEventListener('click', e => {
     case 'adiRevelar': Adiv.revelar(Adiv.item()); break;
     case 'adiOtra': { const its = P.adivina.items, k = its.indexOf(Adiv.item()); P.adivina.sel = its[(k + 1) % its.length].id; guardar('adivina'); pintar(); break; }
     case 'adiManual': { const n = $('#adiManual').value.trim(); if(n) Adiv.acierta(Adiv.item(), n, 'Acierto manual'); break; }
-    case 'adiRanking': mostrar({ tipo:'ranking', clave:'ranking:' + Date.now(), titulo:'Ranking del evento', filas:Object.entries(P.adivina.ranking || {}).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([n, p]) => ({ n, p })) }); break;
+    case 'adiRanking': mostrarRanking(); break;
     case 'adiRankingReset': confirmar(b, () => { P.adivina.ranking = {}; guardar('adivina'); pintar(); }); break;
     case 'adiBorrar': confirmar(b, () => { P.adivina.items = P.adivina.items.filter(x => x.id !== P.adivina.sel); P.adivina.sel = null; guardar('adivina'); pintar(); }); break;
     case 'vivInicio': rapido('inicio'); break;
+    case 'rapGuion': $('[data-tab="gui"]').click(); break;
     case 'vivCuenta': mostrar({ tipo:'inicio', clave:'inicio:' + Date.now(), cuenta:DB.ahora() + (Number(P.vivo.cuentaMin) || 10) * 60000, cuentaTexto:P.vivo.cuentaTexto }); break;
     case 'vivTitulo': mostrar({ tipo:'titulo', clave:'titulo:' + Date.now(), ...P.vivo.titulo }); break;
     case 'ltMostrar': DB.set('pub/lt', { visible:true, titulo:P.vivo.lt.titulo, sub:P.vivo.lt.sub }); break;
@@ -839,14 +1018,16 @@ document.addEventListener('click', e => {
   }
 });
 function importar(f){ if(!f) return; const r = new FileReader(); r.onload = () => { try{ const d = JSON.parse(r.result); SECCIONES.forEach(s => { if(d.priv && d.priv[s]) { P[s] = d.priv[s]; guardar(s); } }); if(d.aj){ AJ = Object.assign(AJ, d.aj); guardarAj(); } pintar(); toast('Respaldo importado'); }catch{ toast('Archivo inválido'); } }; r.readAsText(f); }
-$('#btnSig').addEventListener('click', () => pasoSiguiente().fn());
+$('#btnSig').addEventListener('click', siguiente);
+$('#btnAtras').addEventListener('click', () => Guion.atras());
 $('#btnChat').addEventListener('click', () => Chat.quiere ? Chat.desconectar() : Chat.conectar());
 $('#btnPanico').addEventListener('click', () => rapido('pausa'));
 document.addEventListener('keydown', e => {
   if(e.target.matches('input,textarea,select') || e.ctrlKey || e.metaKey || e.altKey) return;
-  if(e.code === 'Space'){ e.preventDefault(); pasoSiguiente().fn(); }
+  if(e.code === 'Space' || e.key === 'ArrowRight'){ e.preventDefault(); siguiente(); }
+  else if(e.key === 'ArrowLeft'){ e.preventDefault(); Guion.atras(); }
   else if(e.key === 'p' || e.key === 'P') rapido('pausa');
-  else if(/^[1-9]$/.test(e.key)){ const b = $$('#nav button')[Number(e.key) - 1]; if(b) b.click(); }
+  else if(/^[0-9]$/.test(e.key)){ const b = $$('#nav button')[e.key === '0' ? 9 : Number(e.key) - 1]; if(b) b.click(); }
 });
 
 /* ---------- Arranque y sincronización ---------- */
@@ -855,6 +1036,7 @@ function normalizarDatos(){
   P.categorias.forEach(c => { c.vivo = c.vivo || { fase:'', rev:0 }; ['nombre', 'desc', 'presenta', 'premio', 'nominados', 'ganadores'].forEach(k => { if(c[k] == null) c[k] = ''; }); });
   P.votos.lista = P.votos.lista || []; P.votos.lista.forEach(v => { v.opciones = v.opciones || []; });
   ['cola', 'entregas'].forEach(k => { P.globos[k] = P.globos[k] || []; });
+  P.guion = P.guion || { items:[], pos:-1 }; P.guion.items = P.guion.items || []; if(P.guion.pos == null) P.guion.pos = -1; P.guion.items.forEach(it => { if(it.tipo === 'globos') it.cats = it.cats || []; });
   P.ruleta.hist = P.ruleta.hist || []; P.adivina.items = P.adivina.items || []; P.adivina.ranking = P.adivina.ranking || {};
   P.vivo.titulo = Object.assign(clonar(INICIAL.vivo.titulo), P.vivo.titulo || {}); P.vivo.lt = Object.assign(clonar(INICIAL.vivo.lt), P.vivo.lt || {});
 }
@@ -869,8 +1051,8 @@ function conectarDatos(){
     const enFoco = document.activeElement && $('#main').contains(document.activeElement) && document.activeElement.matches('input,textarea');
     if(!enFoco) pintar();
   }, () => toast('Sin permiso para leer: revisa las reglas de Firebase (Ajustes)')));
-  DB.on('pub/aj', v => { if(v === null){ guardarAj(); return; } if(Date.now() - (escritoLocal.aj || 0) < 1500) return; AJ = Object.assign(clonar(AJ_INICIAL), v); if(tab === 'aj' && !$('#main').contains(document.activeElement)) pintar(); });
-  DB.on('pub/escena', v => { ESCENA = v; pintarEstado(); if(['cat', 'vid', 'vot', 'glo', 'rul', 'adi'].includes(tab) && !(document.activeElement && $('#main').contains(document.activeElement) && document.activeElement.matches('input,textarea'))) pintar(); });
+  DB.on('pub/aj', v => { if(v === null){ guardarAj(); return; } if(Date.now() - (escritoLocal.aj || 0) < 1500) return; AJ = Object.assign(clonar(AJ_INICIAL), v); AJ.sfx = Object.assign(clonar(AJ_INICIAL.sfx), v.sfx || {}); if(tab === 'aj' && !$('#main').contains(document.activeElement)) pintar(); });
+  DB.on('pub/escena', v => { ESCENA = v; pintarEstado(); if(['gui', 'cat', 'vid', 'vot', 'glo', 'rul', 'adi'].includes(tab) && !(document.activeElement && $('#main').contains(document.activeElement) && document.activeElement.matches('input,textarea'))) pintar(); });
   DB.on('pub/globos', v => { PUB_GLOBOS = v; if(tab === 'glo' && !(document.activeElement && document.activeElement.matches('input,textarea'))) pintar(); });
   DB.on('pub/lt', v => { LT = v; pintarEstado(); });
   DB.conexion(ok => { $('#pFire').className = 'punto ' + (ok ? 'ok' : 'mal'); $('#tFire').textContent = LOCAL ? 'Modo local' : ok ? 'Firebase conectado' : 'Reconectando'; });
