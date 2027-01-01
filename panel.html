@@ -1086,7 +1086,8 @@ function normalizarDatos(){
   P.vivo.titulo = Object.assign(clonar(INICIAL.vivo.titulo), P.vivo.titulo || {}); P.vivo.lt = Object.assign(clonar(INICIAL.vivo.lt), P.vivo.lt || {});
 }
 function sala(){ const s = $('#sala'); s.className = 'sala ' + (LOCAL ? 'local' : SALA); s.textContent = LOCAL ? 'MODO LOCAL' + (SALA === 'ensayo' ? ' · ENSAYO' : '') : SALA === 'envivo' ? 'EN VIVO' : 'ENSAYO'; document.title = (SALA === 'ensayo' ? '[ENSAYO] ' : '') + 'Bloody Awards 2026 - Panel'; }
-let votosLeidos = false;
+let votosLeidos = false, ultimaOrden = null;
+const YO = uid();
 function conectarDatos(){
   SECCIONES.forEach(sec => DB.on('priv/' + sec, v => {
     if(v === null){ guardar(sec); return; }
@@ -1101,6 +1102,12 @@ function conectarDatos(){
   DB.on('pub/aj', v => { if(v === null){ guardarAj(); return; } if(Date.now() - (escritoLocal.aj || 0) < 1500) return; AJ = Object.assign(clonar(AJ_INICIAL), v); AJ.sfx = Object.assign(clonar(AJ_INICIAL.sfx), v.sfx || {}); if(tab === 'aj' && !$('#main').contains(document.activeElement)) pintar(); });
   DB.on('pub/escena', v => { ESCENA = v; pintarEstado(); if(['gui', 'cat', 'vid', 'vot', 'glo', 'rul', 'adi'].includes(tab) && !(document.activeElement && $('#main').contains(document.activeElement) && document.activeElement.matches('input,textarea'))) pintar(); });
   DB.on('pub/globos', v => { PUB_GLOBOS = v; if(tab === 'glo' && !(document.activeElement && document.activeElement.matches('input,textarea'))) pintar(); });
+  // Flechas del overlay. Si hay dos paneles abiertos, solo uno atiende cada clic
+  DB.on('pub/orden', o => {
+    if(!o || o.panel || o.id === ultimaOrden || Math.abs(DB.ahora() - o.t) > 8000) return;
+    ultimaOrden = o.id;
+    DB.tomar('pub/orden/panel', YO).then(ok => { if(!ok) return; log('Flecha del overlay: ' + (o.dir === 'atras' ? 'atrás' : 'siguiente')); if(o.dir === 'atras') Guion.atras(); else siguiente(); });
+  });
   DB.on('pub/lt', v => { LT = v; pintarEstado(); });
   DB.conexion(ok => { $('#pFire').className = 'punto ' + (ok ? 'ok' : 'mal'); $('#tFire').textContent = LOCAL ? 'Modo local' : ok ? 'Firebase conectado' : 'Reconectando'; });
   const q = new URLSearchParams(); q.set('preview', '1'); if(SALA === 'ensayo') q.set('prueba', '1'); if(PARAMS.has('local')) q.set('local', '1');

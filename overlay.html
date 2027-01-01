@@ -297,16 +297,21 @@ body.verde{background:#00FF00}
 .esc-rank .fila .n{flex:1;font-weight:800;font-size:30px}
 .esc-rank .fila .pt{font-family:var(--titulo);font-weight:800;font-size:32px;color:var(--rosa)}
 
-/* ---------- Lower third ---------- */
-#lt{position:absolute;left:80px;bottom:90px;display:flex;align-items:stretch;z-index:20;opacity:0;transform:translate3d(calc(-100% - 120px),0,0);transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .3s}
-#lt.on{transform:none;opacity:1}
-#lt .barra{width:10px;background:var(--neon)}
-#lt .caja{background:rgba(13,13,13,.92);padding:18px 34px 18px 28px;border-top:1px solid rgba(255,179,209,.25);border-bottom:1px solid rgba(255,179,209,.25)}
-#lt .t{font-weight:800;font-size:40px}
-#lt .s{font-size:24px;color:var(--rosa);font-weight:600;margin-top:2px}
 @keyframes entraLt{to{transform:none}}
 @keyframes saleLt{to{transform:translate3d(calc(-100% - 120px),0,0)}}
 #aviso{position:absolute;left:20px;top:20px;padding:10px 16px;background:rgba(13,13,13,.85);border:1px solid var(--neon);font-size:18px;z-index:50;display:none}
+
+/* ---------- Flechas para quien comparte el overlay (solo con sesión iniciada) ---------- */
+.flecha{position:absolute;bottom:22px;width:58px;height:58px;padding:0;border:1px solid rgba(255,179,209,.5);border-radius:50%;background:rgba(13,13,13,.45);color:#fff;opacity:.22;cursor:pointer;z-index:40;transition:opacity .2s,background .2s;outline:none}
+.flecha svg{width:26px;height:26px;display:block;margin:auto}
+.flecha.izq{left:22px}.flecha.der{right:22px}
+.flecha:hover,.flecha:focus-visible{opacity:.95;background:rgba(255,0,127,.55)}
+.flecha.espera{opacity:.6;cursor:progress}
+#entrar{position:absolute;right:30px;bottom:30px;z-index:41;display:flex;flex-direction:column;gap:12px;width:400px;padding:24px;background:rgba(13,13,13,.95);border:1px solid var(--neon)}
+#entrar input,#entrar button{font:600 20px var(--texto);padding:12px;border:1px solid #555;background:#1a1a1a;color:#fff}
+#entrar button{background:var(--neon);border-color:var(--neon);cursor:pointer}
+#entrar p{margin:0;font-size:17px;color:var(--rosa)}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -314,8 +319,10 @@ body.verde{background:#00FF00}
   <div id="fondo"><div class="imagen"></div><div class="brillo-arriba"></div><div class="seda"></div><div class="brillo-abajo"></div><div class="piso"></div><div class="vineta"></div></div>
   <canvas id="fx" width="1920" height="1080"></canvas>
   <div id="escenas"></div>
-  <div id="lt"><div class="barra"></div><div class="caja"><div class="t"></div><div class="s"></div></div></div>
   <div id="cortina"><i></i><i></i><i></i></div>
+  <button class="flecha izq" data-dir="atras" aria-label="Atrás" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button class="flecha der" data-dir="siguiente" aria-label="Siguiente" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+  <form id="entrar" hidden><p>Entra para usar las flechas</p><input type="email" placeholder="Correo" autocomplete="username" required><input type="password" placeholder="Contraseña" autocomplete="current-password" required><button>Entrar</button></form>
   <div id="aviso"></div>
 </div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -327,6 +334,7 @@ body.verde{background:#00FF00}
 </svg>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="nucleo.js"></script>
 <script>
@@ -839,23 +847,44 @@ function cambiar(d){
 let avisoT = 0;
 function aviso(t){ const a = $('#aviso'); a.textContent = t; a.style.display = 'block'; clearTimeout(avisoT); avisoT = setTimeout(() => a.style.display = 'none', 8000); }
 
-/* ---------- Lower third ---------- */
-function lowerThird(l){
-  const lt = $('#lt');
-  if(l && l.visible){ lt.querySelector('.t').textContent = l.titulo || ''; lt.querySelector('.s').textContent = l.sub || ''; lt.querySelector('.s').style.display = l.sub ? '' : 'none'; lt.classList.add('on'); }
-  else lt.classList.remove('on');
-}
-
 /* ---------- Arranque ---------- */
 DB.iniciar();
 let primeraEscena = true;
 DB.on('pub/aj', a => { AJ = Object.assign(AJ, a || {}); AJ.sfx = AJ.sfx || {}; $('#fondo .imagen').style.backgroundImage = AJ.fondo ? `url('${AJ.fondo.replace(/'/g, '%27')}')` : 'none'; if(Esc.def) FX.ajustar(Esc.def.particulas); });
-DB.on('pub/lt', lowerThird);
 DB.on('pub/escena', d => {
   if(primeraEscena){ primeraEscena = false; if(d) d = Object.assign({}, d, { sinCortina:true }); }
   cambiar(d);
 }, () => aviso('Sin permiso para leer: revisa las reglas de Firebase'));
 if(!LOCAL) DB.conexion(ok => { if(!ok) aviso('Reconectando con Firebase...'); else $('#aviso').style.display = 'none'; });
+/* ---------- Flechas: piden el paso al panel, que es quien conoce el guion y los ganadores ----------
+   Aparecen si en este navegador ya entraste al panel. Con ?control=1 se puede entrar desde aquí.
+   Con ?sinflechas=1 no aparecen nunca. En OBS no hay sesión, así que no salen en la transmisión. */
+const Flechas = {
+  mia:null, t:0, activas:false,
+  ver(si){ $$('.flecha').forEach(b => b.hidden = !si); this.activas = si; },
+  soltar(){ clearTimeout(this.t); this.mia = null; $$('.flecha').forEach(b => b.classList.remove('espera')); },
+  pedir(dir){
+    if(!this.activas || this.mia) return;
+    this.mia = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    $(`.flecha[data-dir=${dir}]`).classList.add('espera');
+    this.t = setTimeout(() => { this.soltar(); aviso('El panel no respondió. Déjalo abierto en otra pestaña para poder avanzar.'); }, 4000);
+    DB.set('pub/orden', { id:this.mia, dir, t:DB.ahora() }).catch(() => { this.soltar(); aviso('Esta cuenta no tiene permiso para avanzar el show.'); });
+  },
+  iniciar(){
+    if(VISTA_PREVIA || PARAMS.has('sinflechas')) return;
+    $$('.flecha').forEach(b => b.addEventListener('click', () => { b.blur(); this.pedir(b.dataset.dir); }));
+    addEventListener('keydown', e => {
+      if(e.repeat || e.target.matches('input') || e.ctrlKey || e.metaKey || e.altKey) return;
+      if(e.key === 'ArrowRight' || e.code === 'Space'){ e.preventDefault(); this.pedir('siguiente'); } else if(e.key === 'ArrowLeft'){ e.preventDefault(); this.pedir('atras'); }
+    });
+    DB.on('pub/orden', o => { if(o && o.id === this.mia && o.panel) this.soltar(); });
+    if(LOCAL) return this.ver(true);
+    const f = $('#entrar');
+    firebase.auth().onAuthStateChanged(u => { this.ver(!!u); f.hidden = !!u || !PARAMS.has('control'); });
+    f.addEventListener('submit', e => { e.preventDefault(); const [c, k] = f.querySelectorAll('input'); firebase.auth().signInWithEmailAndPassword(c.value.trim(), k.value).then(() => k.value = '', () => aviso('Correo o contraseña incorrectos')); });
+  }
+};
+Flechas.iniciar();
 // Atajo de diagnóstico: el panel puede pedir la versión
 window.__BA = { version:'2026.1', escena:() => Esc.tipo };
 </script>

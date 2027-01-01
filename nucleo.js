@@ -19,6 +19,8 @@ const FIREBASE_CONFIG = {
 const RAIZ = 'bloodyawards2026';
 // Canal de Twitch que se escucha para votos, globos, trivia y ruleta
 const CANAL_TWITCH = 'bloodsitax';
+// Página de GitHub donde se suben imágenes, sonidos y videos
+const REPO_SUBIR = 'https://github.com/bloodsitaxvods/bloody_awards_2026/upload/main/';
 /*CONFIG-END*/
 
 const PARAMS = new URLSearchParams(location.search);
@@ -58,6 +60,8 @@ const LocalDB = {
   once(ruta){ return Promise.resolve(clonar(this.leer(ruta))); },
   set(ruta, v){ this.poner(ruta, limpiar(v)); this.guardar(ruta); return Promise.resolve(); },
   update(ruta, obj){ for(const k in obj) this.poner(ruta ? ruta + '/' + k : k, limpiar(obj[k])); this.guardar(ruta); return Promise.resolve(); },
+  // Escribe solo si está vacío; responde true a quien llegó primero
+  tomar(ruta, v){ if(this.leer(ruta) != null) return Promise.resolve(false); return this.set(ruta, v).then(() => true); },
   conexion(cb){ cb(true); },
   ahora(){ return Date.now(); }
 };
@@ -74,6 +78,7 @@ const FireDB = {
   once(ruta){ return this.ref(ruta).once('value').then(s => s.val()); },
   set(ruta, v){ return this.ref(ruta).set(limpiar(v)); },
   update(ruta, obj){ const o = {}; for(const k in obj) o[k] = limpiar(obj[k]); return this.ref(ruta).update(o); },
+  tomar(ruta, v){ return this.ref(ruta).transaction(x => x == null ? v : undefined).then(r => r.committed); },
   conexion(cb){ this.db.ref('.info/connected').on('value', s => cb(!!s.val())); },
   ahora(){ return Date.now() + this.desfase; }
 };
