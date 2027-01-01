@@ -3,7 +3,8 @@
 Sube aquí los MP4 (clips, cold open, trailers) y en el panel escribe la ruta, por ejemplo `videos/clip-1.mp4`.
 
 - Formato: MP4 H.264, 1920x1080, 30 fps, audio AAC.
-- Peso: menos de 100 MB por archivo (límite de GitHub). 30 segundos a buena calidad pesan unos 25 MB.
+- Peso: hasta 25 MB por archivo si lo subes desde el navegador y hasta 100 MB con GitHub Desktop.
+- Nombre: sin espacios ni acentos, por ejemplo `clip-1.mp4`.
 - Conversión recomendada:
 
 ```
