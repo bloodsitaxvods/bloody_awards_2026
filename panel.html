@@ -361,26 +361,40 @@ const Votos = {
   },
   recontar(){ const c = {}; for(const o of this.votantes.values()) c[o.o] = (c[o.o] || 0) + 1; this.conteo = c; this.publicar(); },
   publicar(){ clearTimeout(this.t); this.t = setTimeout(() => { DB.set('pub/conteo', { id:this.id, c:this.conteo, total:this.votantes.size }); if(tab === 'vot') pintarConteo(); }, 200); },
-  async mostrar(v){ if(this.id !== v.id) await this.cargar(v); this.abierta = false; mostrar(this.payload(v, { estado:'preparada', mostrar:false })); },
+  async mostrar(v){ if(this.id !== v.id) await this.cargar(v); this.terminar(); mostrar(this.payload(v, { estado:'preparada', mostrar:false })); },
   async abrir(v){
     if(this.id !== v.id) await this.cargar(v);
-    this.abierta = true; this.fin = v.duracion ? DB.ahora() + v.duracion * 1000 : null;
+    this.abierta = true; this.fin = v.duracion ? DB.ahora() + v.duracion * 1000 : null; this.programarCierre();
+    P.votos.abierta = { id:v.id, fin:this.fin }; guardar('votos');
     mostrar(this.payload(v, { estado:'abierta', mostrar:!v.oculto, fin:this.fin, instruccion:`Escribe ${v.opciones.length > 1 ? '1 a ' + v.opciones.length : '1'} en el chat` }));
     if(!Chat.quiere) Chat.conectar();
     log('Votación abierta: ' + v.pregunta);
   },
-  cerrar(v, silencioso){ this.abierta = false; if(ESCENA && ESCENA.clave === 'voto:' + v.id) mostrar(Object.assign({}, ESCENA, { estado:'cerrada', fin:null }), !silencioso); log('Votación cerrada: ' + v.pregunta + ' (' + this.votantes.size + ' votos)'); if(tab === 'vot') pintar(); },
+  // Si recargas el panel a mitad de una votación, se sigue contando donde iba
+  async reanudar(){
+    const a = P.votos.abierta; if(!a || this.abierta) return;
+    const v = P.votos.lista.find(x => x.id === a.id); if(!v) return;
+    await this.cargar(v); this.fin = a.fin || null;
+    if(this.fin && DB.ahora() >= this.fin) return this.cerrar(v);
+    this.abierta = true; this.programarCierre(); log('Votación retomada: ' + v.pregunta); pintar();
+  },
+  // Un temporizador directo no se retrasa aunque la pestaña del panel esté en segundo plano
+  programarCierre(){ clearTimeout(this.tc); if(this.fin) this.tc = setTimeout(() => this.revisarCierre(), Math.max(0, this.fin - DB.ahora()) + 50); },
+  revisarCierre(){ if(!this.abierta || !this.fin || DB.ahora() < this.fin) return; const v = P.votos.lista.find(x => x.id === this.id); if(v) this.cerrar(v); else this.abierta = false; },
+  terminar(){ this.abierta = false; clearTimeout(this.tc); if(P.votos.abierta){ P.votos.abierta = null; guardar('votos'); } },
+  cerrar(v, silencioso){ this.terminar(); if(ESCENA && ESCENA.clave === 'voto:' + v.id) mostrar(Object.assign({}, ESCENA, { estado:'cerrada', fin:null }), !silencioso); log('Votación cerrada: ' + v.pregunta + ' (' + this.votantes.size + ' votos)'); if(tab === 'vot') pintar(); },
   resultados(v, ver){ if(ESCENA && ESCENA.clave === 'voto:' + v.id) mostrar(Object.assign({}, ESCENA, { mostrar:ver }), false); },
   ganador(v){
     let mejor = null, max = -1, empate = false;
     for(const k in this.conteo){ if(this.conteo[k] > max){ max = this.conteo[k]; mejor = k; empate = false; } else if(this.conteo[k] === max) empate = true; }
     if(mejor === null) return toast('Todavía no hay votos');
-    if(empate) toast('Hay empate: se marca la primera opción con más votos. Puedes elegir otra a mano.');
-    this.abierta = false; mostrar(this.payload(v, { estado:'cerrada', mostrar:true, ganador:Number(mejor) }));
+    this.terminar();
+    if(empate){ toast('Hay empate: elige al ganador con "Marcar ganador" en Votaciones'); return mostrar(this.payload(v, { estado:'cerrada', mostrar:true, empate:true })); }
+    mostrar(this.payload(v, { estado:'cerrada', mostrar:true, ganador:Number(mejor) }));
   },
   async reiniciar(v){ this.votantes = new Map(); this.conteo = {}; this.id = v.id; await DB.set('priv/votantes/' + v.id, null); this.publicar(); log('Votos reiniciados: ' + v.pregunta); if(tab === 'vot') pintar(); },
   recibir(m){
-    if(!this.abierta) return '';
+    if(!this.abierta || (this.fin && DB.ahora() >= this.fin)) return '';
     const v = P.votos.lista.find(x => x.id === this.id); if(!v || !v.opciones) return '';
     const r = /^!?(?:voto\s*)?#?(\d{1,2})$/i.exec(m.texto.trim()); if(!r) return '';
     const n = Number(r[1]); if(n < 1 || n > v.opciones.length) return '';
@@ -393,7 +407,7 @@ const Votos = {
     this.recontar(); return previo ? 'Cambió a ' + n : 'Voto ' + n;
   }
 };
-setInterval(() => { if(Votos.abierta && Votos.fin && DB.ahora() >= Votos.fin){ const v = P.votos.lista.find(x => x.id === Votos.id); if(v) Votos.cerrar(v); else Votos.abierta = false; } }, 500);
+setInterval(() => Votos.revisarCierre(), 500);
 function pintarConteo(){
   const box = $('#conteoVotos'); if(!box) return; const v = Votos.actual(); if(!v) return;
   const tot = Votos.id === v.id ? Votos.votantes.size : 0;
@@ -426,15 +440,20 @@ function vistaVotos(){
    GLOBOS (premios ocultos para los ganadores)
    ===================================================================== */
 const Globos = {
-  expandir(){ const out = []; lineas(P.globos.premios).forEach(l => { let esp = false; if(l.startsWith('*')){ esp = true; l = l.slice(1).trim(); } const m = /^(\d+)\s*x\s+(.+)$/i.exec(l); const k = m ? Number(m[1]) : 1, t = m ? m[2] : l; for(let i = 0; i < k; i++) out.push({ premio:t, especial:esp }); }); return out; },
+  expandir(g = P.globos){ const out = []; lineas(g.premios).forEach(l => { let esp = false; if(l.startsWith('*')){ esp = true; l = l.slice(1).trim(); } const m = /^(\d+)\s*x\s+(.+)$/i.exec(l); const k = m ? Number(m[1]) : 1, t = m ? m[2] : l; for(let i = 0; i < k; i++) out.push({ premio:t, especial:esp }); }); return out; },
+  // Reparte los premios al azar y arma lo que ve el overlay (sin decir qué hay en cada globo)
+  repartir(g){
+    const pr = this.expandir(g), total = Math.max(1, Number(g.total) || 20, pr.length);
+    while(pr.length < total) pr.push({ premio:g.relleno || 'Sorpresa', especial:false, relleno:true });
+    const asign = {}; barajar(pr).forEach((p, i) => asign[i + 1] = p);
+    return { asign, total, pub:{ total, lista:{}, turno:null, turnoCat:null, revelar:null, quedan:!!g.quedan, premios:pr.map(x => ({ p:x.premio, e:!!x.especial })) } };
+  },
   sellar(){
-    const pr = this.expandir(); let total = Math.max(1, Number(P.globos.total) || 20);
-    if(pr.length > total){ total = pr.length; toast(`Hay ${pr.length} premios: se usan ${total} globos`); }
-    while(pr.length < total) pr.push({ premio:P.globos.relleno || 'Sorpresa', especial:false, relleno:true });
-    const mezcla = barajar(pr), asign = {}; mezcla.forEach((p, i) => asign[i + 1] = p);
-    P.globos.total = total; P.globos.asign = asign; P.globos.entregas = []; guardar('globos');
-    DB.set('pub/globos', { total, lista:{}, turno:null, turnoCat:null, revelar:null, quedan:!!P.globos.quedan, premios:pr.map(x => ({ p:x.premio, e:!!x.especial })) });
-    log(`Globos mezclados y sellados: ${total}`); pintar();
+    const pedidos = Number(P.globos.total) || 20, s = this.repartir(P.globos);
+    if(s.total > pedidos) toast(`Hay ${s.total} premios: se usan ${s.total} globos`);
+    P.globos.total = s.total; P.globos.asign = s.asign; P.globos.entregas = []; guardar('globos');
+    DB.set('pub/globos', s.pub);
+    log(`Globos mezclados y sellados: ${s.total}`); pintar();
   },
   restantes(){ const pub = (PUB_GLOBOS && PUB_GLOBOS.lista) || {}, a = P.globos.asign || {}, c = {}; for(const k in a) if(!(pub[k] && pub[k].r)) c[a[k].premio] = (c[a[k].premio] || 0) + 1; return c; },
   llamar(item){ P.globos.turnoId = item ? item.id : null; guardar('globos'); DB.update('pub/globos', { turno:item ? item.n : null, turnoCat:item ? (item.cat || null) : null }); if(item){ log('Turno de globo: ' + item.n); if(!Chat.quiere) Chat.conectar(); } if(!ESCENA || ESCENA.tipo !== 'globos' || ESCENA.vista !== 'tablero') this.vista('tablero'); pintar(); },
@@ -635,7 +654,8 @@ function mostrarRanking(){ mostrar({ tipo:'ranking', clave:'ranking:' + Date.now
 function pasosGuion(){
   const out = [];
   P.guion.items.forEach((it, ii) => {
-    const add = (etq, run, accion) => out.push({ item:it.id, ii, etq, run, accion:!!accion });
+    let k = 0;
+    const add = (etq, run, accion, id) => out.push({ clave:it.id + '-' + (id || k++), item:it.id, ii, etq, run, accion:!!accion });
     switch(it.tipo){
       case 'inicio': add('Inicio', () => rapido('inicio')); break;
       case 'cuenta': add(`Inicio con cuenta regresiva (${P.vivo.cuentaMin} min)`, () => mostrar({ tipo:'inicio', clave:'inicio:' + Date.now(), cuenta:DB.ahora() + (Number(P.vivo.cuentaMin) || 10) * 60000, cuentaTexto:P.vivo.cuentaTexto }), true); break;
@@ -646,18 +666,18 @@ function pasosGuion(){
         if(!c){ add('(categoría borrada)', () => toast('Esa categoría ya no existe')); break; }
         const noms = parsePersonas(c.nominados), gan = ganadoresDe(c), n = gan.length;
         const ir = (fase, rev) => () => { c.vivo = { fase, rev }; catSel = c.id; guardar('categorias'); mostrar(payloadCat(c), false); };
-        add(c.nombre + ': título', ir('titulo', 0));
-        if(noms.length && c.mostrarNom !== false) add(c.nombre + ': nominados', ir('nominados', 0));
+        add(c.nombre + ': título', ir('titulo', 0), false, 'titulo');
+        if(noms.length && c.mostrarNom !== false) add(c.nombre + ': nominados', ir('nominados', 0), false, 'nominados');
         if(!n) add(c.nombre + ': (faltan los ganadores)', () => toast('Escribe los ganadores de ' + c.nombre));
-        else if(c.unoPorUno !== false && n > 1) for(let k = 1; k <= n; k++) add(`${c.nombre}: ganador ${k} de ${n}`, ir('ganadores', k));
-        else add(c.nombre + (n > 1 ? ': revelar ganadores' : ': revelar ganador'), ir('ganadores', n));
+        else if(c.unoPorUno !== false && n > 1) for(let k = 1; k <= n; k++) add(`${c.nombre}: ganador ${k} de ${n}`, ir('ganadores', k), false, 'g' + k);
+        else add(c.nombre + (n > 1 ? ': revelar ganadores' : ': revelar ganador'), ir('ganadores', n), false, n > 1 ? 'todos' : 'g1');
         break;
       }
       case 'globos': {
         add('Globos: tablero', () => Globos.vista('tablero'));
         const turnos = [];
         (it.cats || []).forEach(cid => { const c = P.categorias.find(x => x.id === cid); if(c) ganadoresDe(c).forEach(g => turnos.push({ n:g.n, cat:c.nombre })); });
-        if(turnos.length) turnos.forEach(x => add(`Globos: turno de ${x.n}`, () => Globos.llamarNombre(x.n, x.cat), true));
+        if(turnos.length) turnos.forEach(x => add(`Globos: turno de ${x.n}`, () => Globos.llamarNombre(x.n, x.cat), true, 'turno' + normalizar(x.cat + ' ' + x.n).replace(/ /g, '_')));
         else add('Globos: llamar al siguiente de la cola', () => Globos.llamarSiguiente(), true);
         add('Globos: premios que quedan', () => Globos.vista('premios'));
         break;
@@ -689,12 +709,20 @@ function pasosGuion(){
       case 'final': add('Imagen final', () => rapido('final')); break;
     }
   });
+  sincronizarPos(out);
   return out;
+}
+// Si cambias ganadores o el orden durante el show, el guion sigue parado en el mismo paso
+function sincronizarPos(ps){
+  const G = P.guion; if(G.pos < 0 || !ps.length) return;
+  const i = G.clave ? ps.findIndex(x => x.clave === G.clave) : G.pos;
+  const pos = i >= 0 ? Math.min(i, ps.length - 1) : Math.min(G.pos - 1, ps.length - 1), clave = ps[pos] ? ps[pos].clave : null;
+  if(pos !== G.pos || clave !== (G.clave || null)){ G.pos = pos; G.clave = clave; }
 }
 const Guion = {
   ir(i){
     const ps = pasosGuion(); if(i < 0 || i >= ps.length) return;
-    P.guion.pos = i; guardar('guion');
+    P.guion.pos = i; P.guion.clave = ps[i].clave; guardar('guion');
     try{ ps[i].run(); }catch(e){ toast('Error en el paso: ' + e.message); }
     log(`Guion ${i + 1}/${ps.length}: ${ps[i].etq}`); pintarSiguiente(); if(tab === 'gui') pintar();
   },
@@ -702,7 +730,7 @@ const Guion = {
   atras(){
     const ps = pasosGuion(), i = P.guion.pos - 1; if(i < 0) return toast('Es el primer paso');
     // Los pasos de acción (girar, abrir votación, lanzar trivia...) no se repiten al regresar
-    if(ps[i].accion){ P.guion.pos = i; guardar('guion'); toast('Paso de acción, no se repite: ' + ps[i].etq); pintarSiguiente(); if(tab === 'gui') pintar(); return; }
+    if(ps[i].accion){ P.guion.pos = i; P.guion.clave = ps[i].clave; guardar('guion'); toast('Paso de acción, no se repite: ' + ps[i].etq); pintarSiguiente(); if(tab === 'gui') pintar(); return; }
     this.ir(i);
   },
   sugerido(){
@@ -958,7 +986,7 @@ document.addEventListener('click', e => {
     case 'votAbrir': Votos.abrir(Votos.actual()).then(pintar); break;
     case 'votCerrar': Votos.cerrar(Votos.actual()); break;
     case 'votGanador': Votos.ganador(Votos.actual()); break;
-    case 'votGanaManual': { const v = Votos.actual(); Votos.abierta = false; mostrar(Votos.payload(v, { estado:'cerrada', mostrar:true, ganador:Number(b.dataset.n) })); break; }
+    case 'votGanaManual': { const v = Votos.actual(); Votos.terminar(); mostrar(Votos.payload(v, { estado:'cerrada', mostrar:true, ganador:Number(b.dataset.n) })); break; }
     case 'votVer': Votos.resultados(Votos.actual(), true); break;
     case 'votOcultar': Votos.resultados(Votos.actual(), false); break;
     case 'votReiniciar': confirmar(b, () => Votos.reiniciar(Votos.actual())); break;
@@ -974,7 +1002,7 @@ document.addEventListener('click', e => {
     case 'guiAtras': Guion.atras(); break;
     case 'guiIr': Guion.ir(Number(b.dataset.i)); break;
     case 'guiSugerido': if(P.guion.items.length) confirmar(b, () => Guion.sugerido(), 'Sí, reemplazar'); else Guion.sugerido(); break;
-    case 'guiReiniciar': P.guion.pos = -1; guardar('guion'); pintar(); pintarSiguiente(); break;
+    case 'guiReiniciar': P.guion.pos = -1; P.guion.clave = null; guardar('guion'); pintar(); pintarSiguiente(); break;
     case 'guiAgregar': { const tipo = $('#guiTipo').value, ref = $('#guiRef') ? $('#guiRef').value : undefined; if(['categoria', 'video', 'votacion', 'adivina'].includes(tipo) && !ref) return toast('Primero crea ese elemento en su pestaña');
       const it = { id:uid(), tipo, ref }; if(tipo === 'titulo') Object.assign(it, { sobre:'', titulo:'NUEVO TÍTULO', sub:'', estilo:'' }); if(tipo === 'lt') Object.assign(it, { titulo:P.vivo.lt.titulo, sub:P.vivo.lt.sub }); if(tipo === 'globos') it.cats = [];
       if(b.dataset.donde === 'aqui' && P.guion.pos >= 0){ const ps = pasosGuion(), cur = ps[P.guion.pos]; P.guion.items.splice(cur ? cur.ii + 1 : P.guion.items.length, 0, it); } else P.guion.items.push(it);
@@ -1013,17 +1041,32 @@ document.addEventListener('click', e => {
     case 'simMasivo': { const v = Votos.actual(), n = v ? v.opciones.length : 3; for(let k = 0; k < 40; k++) Chat.procesar({ uid:'sim-' + azar(1e9), login:'viewer' + k, nombre:'viewer' + k, texto:String(1 + azar(n)) }); break; }
     case 'ajExportar': descargar(`respaldo-bloody-awards-${SALA}.json`, JSON.stringify({ priv:Object.fromEntries(SECCIONES.map(s => [s, P[s]])), aj:AJ }, null, 2)); break;
     case 'ajReset': confirmar(b, () => { P = clonar(INICIAL); AJ = clonar(AJ_INICIAL); SECCIONES.forEach(guardar); guardarAj(); pintar(); toast('Valores iniciales restaurados'); }, 'Sí, borrar todo'); break;
-    case 'ajCopiarVivo': confirmar(b, async () => { try{ const dest = firebase.database().ref(`${RAIZ}/envivo`); await dest.child('priv').set(limpiar(Object.fromEntries(SECCIONES.map(s => [s, P[s]])))); await dest.child('pub/aj').set(limpiar(AJ)); toast('Copiado a EN VIVO'); }catch(err){ toast('No se pudo copiar: ' + err.message); } }, 'Sí, reemplazar EN VIVO'); break;
+    case 'ajCopiarVivo': confirmar(b, async () => { try{ await firebase.database().ref(`${RAIZ}/envivo`).set(limpiar(showLimpio())); toast('Copiado a EN VIVO, listo para empezar desde cero'); }catch(err){ toast('No se pudo copiar: ' + err.message); } }, 'Sí, reemplazar EN VIVO'); break;
     case 'ajSalir': firebase.auth().signOut(); break;
   }
 });
-function importar(f){ if(!f) return; const r = new FileReader(); r.onload = () => { try{ const d = JSON.parse(r.result); SECCIONES.forEach(s => { if(d.priv && d.priv[s]) { P[s] = d.priv[s]; guardar(s); } }); if(d.aj){ AJ = Object.assign(AJ, d.aj); guardarAj(); } pintar(); toast('Respaldo importado'); }catch{ toast('Archivo inválido'); } }; r.readAsText(f); }
+// Lo que preparaste, sin lo que pasó durante el ensayo: guion al inicio, nada revelado, globos mezclados de nuevo
+function showLimpio(){
+  const d = clonar(Object.fromEntries(SECCIONES.map(s => [s, P[s]])));
+  d.categorias.forEach(c => { c.vivo = { fase:'', rev:0 }; });
+  d.guion.pos = -1; d.guion.clave = null;
+  d.votos.abierta = null;
+  Object.assign(d.globos, { entregas:[], turnoId:null, cola:(d.globos.cola || []).map(x => Object.assign(x, { hecho:false })) });
+  d.adivina.ranking = {};
+  const enLista = new Set(lineas(d.ruleta.texto).map(normalizar)), faltan = [];
+  if(d.ruleta.quitar) (d.ruleta.hist || []).forEach(h => { const k = normalizar(h.g); if(!enLista.has(k)){ enLista.add(k); faltan.push(h.g); } });
+  Object.assign(d.ruleta, { texto:lineas(d.ruleta.texto).concat(faltan).join('\n'), hist:[], pendienteQuitar:null, rot:0, inscripcion:false });
+  const pub = { aj:AJ };
+  if(d.globos.asign){ const s = Globos.repartir(d.globos); d.globos.asign = s.asign; d.globos.total = s.total; pub.globos = s.pub; }
+  return { priv:d, pub };
+}
+function importar(f){ if(!f) return; const r = new FileReader(); r.onload = () => { try{ const d = JSON.parse(r.result); SECCIONES.forEach(s => { if(d.priv && d.priv[s]) P[s] = Array.isArray(INICIAL[s]) ? d.priv[s] : Object.assign(clonar(INICIAL[s]), d.priv[s]); }); if(d.aj){ AJ = Object.assign(AJ, d.aj); guardarAj(); } normalizarDatos(); SECCIONES.forEach(guardar); pintar(); toast('Respaldo importado'); }catch{ toast('Archivo inválido'); } }; r.readAsText(f); }
 $('#btnSig').addEventListener('click', siguiente);
 $('#btnAtras').addEventListener('click', () => Guion.atras());
 $('#btnChat').addEventListener('click', () => Chat.quiere ? Chat.desconectar() : Chat.conectar());
 $('#btnPanico').addEventListener('click', () => rapido('pausa'));
 document.addEventListener('keydown', e => {
-  if(e.target.matches('input,textarea,select') || e.ctrlKey || e.metaKey || e.altKey) return;
+  if(e.repeat || e.target.matches('input,textarea,select') || e.ctrlKey || e.metaKey || e.altKey) return;
   if(e.code === 'Space' || e.key === 'ArrowRight'){ e.preventDefault(); siguiente(); }
   else if(e.key === 'ArrowLeft'){ e.preventDefault(); Guion.atras(); }
   else if(e.key === 'p' || e.key === 'P') rapido('pausa');
@@ -1036,17 +1079,21 @@ function normalizarDatos(){
   P.categorias.forEach(c => { c.vivo = c.vivo || { fase:'', rev:0 }; ['nombre', 'desc', 'presenta', 'premio', 'nominados', 'ganadores'].forEach(k => { if(c[k] == null) c[k] = ''; }); });
   P.votos.lista = P.votos.lista || []; P.votos.lista.forEach(v => { v.opciones = v.opciones || []; });
   ['cola', 'entregas'].forEach(k => { P.globos[k] = P.globos[k] || []; });
+  // Con claves 1, 2, 3... Firebase y los respaldos devuelven una lista con un hueco en la posición 0
+  if(P.globos.asign) P.globos.asign = Object.fromEntries(Object.entries(P.globos.asign).filter(([, x]) => x));
   P.guion = P.guion || { items:[], pos:-1 }; P.guion.items = P.guion.items || []; if(P.guion.pos == null) P.guion.pos = -1; P.guion.items.forEach(it => { if(it.tipo === 'globos') it.cats = it.cats || []; });
   P.ruleta.hist = P.ruleta.hist || []; P.adivina.items = P.adivina.items || []; P.adivina.ranking = P.adivina.ranking || {};
   P.vivo.titulo = Object.assign(clonar(INICIAL.vivo.titulo), P.vivo.titulo || {}); P.vivo.lt = Object.assign(clonar(INICIAL.vivo.lt), P.vivo.lt || {});
 }
 function sala(){ const s = $('#sala'); s.className = 'sala ' + (LOCAL ? 'local' : SALA); s.textContent = LOCAL ? 'MODO LOCAL' + (SALA === 'ensayo' ? ' · ENSAYO' : '') : SALA === 'envivo' ? 'EN VIVO' : 'ENSAYO'; document.title = (SALA === 'ensayo' ? '[ENSAYO] ' : '') + 'Bloody Awards 2026 - Panel'; }
+let votosLeidos = false;
 function conectarDatos(){
   SECCIONES.forEach(sec => DB.on('priv/' + sec, v => {
     if(v === null){ guardar(sec); return; }
     if(Date.now() - (escritoLocal[sec] || 0) < 1500) return;
     P[sec] = Array.isArray(INICIAL[sec]) ? (Array.isArray(v) ? v : Object.values(v)) : Object.assign(clonar(INICIAL[sec]), v);
     normalizarDatos();
+    if(sec === 'votos' && !votosLeidos){ votosLeidos = true; Votos.reanudar(); }
     if(sec === 'vivo') actualizarBots();
     const enFoco = document.activeElement && $('#main').contains(document.activeElement) && document.activeElement.matches('input,textarea');
     if(!enFoco) pintar();
@@ -1059,7 +1106,7 @@ function conectarDatos(){
   const q = new URLSearchParams(); q.set('preview', '1'); if(SALA === 'ensayo') q.set('prueba', '1'); if(PARAMS.has('local')) q.set('local', '1');
   $('#preview').src = 'overlay.html?' + q.toString();
 }
-sala(); actualizarBots(); pintar(); Chat.estado();
+sala(); actualizarBots(); pintar(); Chat.conectar();
 DB.iniciar();
 if(LOCAL){ conectarDatos(); }
 else {

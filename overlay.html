@@ -546,7 +546,7 @@ const ESCENAS = {
       el.classList.toggle('oculto', !d.mostrar && d.ganador == null);
       const e = el.querySelector('.estado');
       e.className = 'estado ' + (d.estado || 'cerrada');
-      e.textContent = d.estado === 'abierta' ? (d.instruccion || 'Escribe el número en el chat') : d.ganador != null ? 'Resultado final' : d.estado === 'preparada' ? 'Prepárate para votar' : 'Votación cerrada';
+      e.textContent = d.estado === 'abierta' ? (d.instruccion || 'Escribe el número en el chat') : d.ganador != null ? 'Resultado final' : d.empate ? '¡Empate!' : d.estado === 'preparada' ? 'Prepárate para votar' : 'Votación cerrada';
       clearInterval(iv); const r = el.querySelector('.reloj'); r.textContent = '';
       if(d.fin && d.estado === 'abierta'){ const t = () => { const s = Math.max(0, Math.ceil((d.fin - ahora()) / 1000)); r.textContent = s ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : ''; }; t(); iv = setInterval(t, 250); }
       if(d.ganador != null && !d._sono){ d._sono = true; Sonido.impacto(); }
