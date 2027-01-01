@@ -61,7 +61,7 @@ body.verde{background:#00FF00}
   -webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px rgba(255,0,127,.45))}
 .titular.brilla{animation:brilla 1.6s ease-out .35s both}
 @keyframes brilla{from{background-position:100% 0}to{background-position:0 0}}
-.sube{display:block;overflow:hidden}
+.sube{display:block;overflow:hidden;padding:.14em 0 .2em;margin:-.14em 0 -.2em}
 .sube>span{display:block;animation:subir .9s cubic-bezier(.2,.8,.2,1) both}
 @keyframes subir{from{transform:translate3d(0,105%,0);opacity:0}to{transform:none;opacity:1}}
 .aparece{animation:aparecer .7s ease both}
@@ -142,6 +142,12 @@ body.verde{background:#00FF00}
 .zona.gan.k6 .ganador{width:440px}.zona.gan.k6 .avatar{width:150px;height:150px;font-size:56px;margin-bottom:18px}.zona.gan.k6 .n{font-size:44px}.zona.gan.k6 .n.largo{font-size:30px}.zona.gan.k6 .nota{font-size:20px;margin-top:6px}
 .zona.gan.kN{gap:22px 22px}.zona.gan.kN .ganador{width:330px}.zona.gan.kN .avatar{width:96px;height:96px;font-size:36px;margin-bottom:12px;border-width:2px}.zona.gan.kN .n{font-size:32px}.zona.gan.kN .n.largo{font-size:22px}.zona.gan.kN .nota{font-size:17px}
 .zona.gan.kN .estallido{width:340px;height:340px;margin:-170px 0 0 -170px}
+
+/* Avance cuando hay varios ganadores */
+.esc-cat .avance{position:absolute;left:0;right:0;bottom:118px;display:flex;justify-content:center;gap:14px;opacity:0;transition:opacity .4s}
+.esc-cat.f-ganadores:not(.suspenso) .avance{opacity:1}
+.esc-cat .avance i{width:13px;height:13px;transform:rotate(45deg);border:2px solid var(--rosa);transition:background .4s,box-shadow .4s}
+.esc-cat .avance i.on{background:var(--neon);border-color:#fff;box-shadow:0 0 16px var(--neon)}
 
 /* ---------- Video ---------- */
 .esc-video{background:#000}
@@ -354,6 +360,14 @@ const Sonido = {
   redoble(seg){ if(this.archivo('redoble')) return; const ctx = this.listo(); if(!ctx) return; let t = ctx.currentTime, i = 0; const fin = t + seg - .15;
     while(t < fin){ const p = (t - ctx.currentTime) / seg, s = this.ruido(ctx, .06), f = ctx.createBiquadFilter(), g = this.salida(ctx, .5); f.type = 'bandpass'; f.frequency.value = 1700 + (i % 2) * 300; f.Q.value = .9;
       g.gain.setValueAtTime((AJ.volumen ?? .6) * (.12 + p * .45), t); g.gain.exponentialRampToValueAtTime(.001, t + .055); s.connect(f).connect(g); s.start(t); t += .075 - p * .035; i++; } },
+  // Música de fondo en bucle para inicio y créditos (solo si hay archivo)
+  musica(n){
+    const u = n && AJ.sonido && !VISTA_PREVIA ? (AJ.sfx || {})[n] || '' : '';
+    if(u === (this.pista ? this.pista.dataset.u : '')) return;
+    const vieja = this.pista; this.pista = null;
+    if(vieja){ const iv = setInterval(() => { vieja.volume = Math.max(0, vieja.volume - .05); if(vieja.volume <= 0){ vieja.pause(); clearInterval(iv); } }, 60); }
+    if(u){ const a = new Audio(u); a.dataset.u = u; a.loop = true; a.volume = Math.min(1, (AJ.volumen ?? .6) * .7); a.play().catch(() => {}); this.pista = a; }
+  },
   listo(){ if(VISTA_PREVIA || !AJ.sonido) return null; if(!this.ctx){ try{ this.ctx = new AudioContext(); }catch{ return null; } } if(this.ctx.state === 'suspended') this.ctx.resume(); return this.ctx; },
   salida(ctx, v){ const g = ctx.createGain(); g.gain.value = (AJ.volumen ?? .6) * v; g.connect(ctx.destination); return g; },
   ruido(ctx, dur){ const b = ctx.createBuffer(1, ctx.sampleRate * dur, ctx.sampleRate); const d = b.getChannelData(0); for(let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const s = ctx.createBufferSource(); s.buffer = b; return s; },
@@ -475,7 +489,7 @@ const ESCENAS = {
         <p class="desc aparece" style="animation-delay:.5s">${esc(d.desc || '')}</p></div>
       <div class="anuncio nom"><div class="sobre">Los nominados son</div></div>
       <div class="anuncio gan"><div class="sobre"></div></div>
-      <div class="zona nom"></div><div class="zona gan"></div>
+      <div class="zona nom"></div><div class="zona gan"></div><div class="avance"></div>
       <div class="pie">${d.presenta ? `Presentado por <b>${esc(d.presenta)}</b>` : ''}${d.presenta && d.premio ? ' &nbsp;·&nbsp; ' : ''}${d.premio ? `Premio: <b>${esc(d.premio)}</b>` : ''}</div>`, 'esc-cat');
     let mostrados = 0, faseAnt = null, construido = false, susPend = false, susHecho = false, susT = 0;
     const zonaN = el.querySelector('.zona.nom'), zonaG = el.querySelector('.zona.gan');
@@ -491,6 +505,7 @@ const ESCENAS = {
       if(d.fase === 'nominados' && faseAnt !== 'nominados'){ pintarNominados(d.nominados || []); if(construido) Sonido.whoosh(); }
       zonaG.className = 'zona gan ' + (total === 1 ? 'k1' : total <= 3 ? 'k3' : total <= 6 ? 'k6' : 'kN');
       const gan = d.ganadores || [];
+      el.querySelector('.avance').innerHTML = total > 1 ? Array.from({ length:total }, (_, i) => `<i class="${i < gan.length ? 'on' : ''}"></i>`).join('') : '';
       if(gan.length < mostrados){ zonaG.innerHTML = ''; mostrados = 0; }
       if(!gan.length){ susHecho = false; }
       if(susPend){ faseAnt = d.fase; return; }
@@ -592,8 +607,9 @@ const ESCENAS = {
     const slots = n => { const cols = n <= 4 ? n : n <= 8 ? 4 : n <= 15 ? 5 : n <= 24 ? 6 : 8, filas = Math.ceil(n / cols), gx = 20, gy = 18, W = 1680, H = 610 - (el.classList.contains('con-quedan') ? 0 : 0);
       const w = Math.floor((W - (cols - 1) * gx) / cols), h = Math.min(150, Math.floor((H - (filas - 1) * gy) / filas)), alto = filas * h + (filas - 1) * gy, y0 = Math.max(0, (H - alto) / 2);
       return { w, h, pos:Array.from({ length:n }, (_, i) => { const f = Math.floor(i / cols), c = i % cols, enFila = Math.min(cols, n - f * cols), x0 = (W - (enFila * w + (enFila - 1) * gx)) / 2; return [x0 + c * (w + gx), y0 + f * (h + gy)]; }) }; };
-    const tarjetas = (marcar) => {
-      const lista = G.premios || [], S = slots(lista.length), t = marcar ? tomados() : {}, usados = {};
+    const tarjetas = (marcar, soloQuedan) => {
+      const fuera = soloQuedan ? Object.fromEntries(Object.entries(tomados()).map(([k, v]) => [k, v.length])) : {};
+      const lista = (G.premios || []).filter(p => !(fuera[p.p]-- > 0)), S = slots(lista.length), t = marcar ? tomados() : {}, usados = {};
       pv.innerHTML = lista.map((p, i) => {
         const u = usados[p.p] = (usados[p.p] || 0) + 1, quien = t[p.p] && t[p.p][u - 1], tom = marcar && t[p.p] && u <= t[p.p].length;
         const largo = String(p.p).length, pf = Math.max(15, Math.min(28, Math.floor(S.w / Math.max(9, largo * .62))));
@@ -608,9 +624,9 @@ const ESCENAS = {
       let s = semilla >>> 0; const rnd = () => { s = (s + 0x6D2B79F5) >>> 0; let x = s; x = Math.imul(x ^ x >>> 15, x | 1); x ^= x + Math.imul(x ^ x >>> 7, x | 61); return ((x ^ x >>> 14) >>> 0) / 4294967296; };
       const ya = ahora() - (t0 || ahora());
       if(ya > 9000){ verTablero(); return; }
-      const S = tarjetas(false), cards = Array.from(pv.querySelectorAll('.pcard')), lugar = cards.map((_, i) => i), n = cards.length;
+      const S = tarjetas(false, true), cards = Array.from(pv.querySelectorAll('.pcard')), lugar = cards.map((_, i) => i), n = cards.length;
       const T = (ms, fn) => tiempos.push(setTimeout(fn, Math.max(0, ms - ya)));
-      T(1700, () => { cards.forEach(c => c.classList.add('volteada')); Sonido.whoosh(); });
+      T(1700, () => { cards.forEach(c => c.classList.add('volteada')); if(!Sonido.archivo('mezcla')) Sonido.whoosh(); });
       const swaps = Math.min(22, Math.max(10, n));
       for(let q = 0; q < swaps; q++){
         const a = Math.floor(rnd() * n); let b = Math.floor(rnd() * n); if(b === a) b = (a + 1) % n;
@@ -678,7 +694,7 @@ const ESCENAS = {
   final:{ fondo:true, particulas:true, crear(d){ return ESCENAS.inicio.crear(Object.assign({}, d, { img:d.img || AJ.imgFinal || 'assets/final.jpg', cuenta:null })); } },
 
   ruleta:{ fondo:true, particulas:false, crear(d){
-    const el = div(`${marca()}<div class="rueda"><div class="puntero"></div><div class="giro"><canvas width="1200" height="1200"></canvas></div><div class="centro">BA</div></div>
+    const el = div(`${marca()}<div class="rueda"><div class="puntero"></div><div class="giro"><canvas width="1200" height="1200"></canvas></div><div class="centro">${AJ.rulCentro ? `<img src="${esc(AJ.rulCentro)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">` : 'BA'}</div></div>
       <div class="lado"><div class="sobre aparece">${esc(d.sobre || 'Sorteo')}</div><h1 class="titular brilla"><span class="sube"><span>${esc(d.titulo || 'Ruleta')}</span></span></h1><div class="info"></div><div class="res"></div></div>`, 'esc-ruleta');
     const cv = el.querySelector('canvas'), giro = el.querySelector('.giro');
     let firma = '', idGiro = null, tFin = 0, ticIv = 0;
@@ -714,7 +730,7 @@ const ESCENAS = {
         else {
           giro.style.transition = 'none'; giro.style.transform = `rotate(${g.desde || 0}deg)`; void giro.offsetWidth;
           giro.style.transition = `transform ${resta}ms cubic-bezier(.12,.7,.08,1)`; giro.style.transform = `rotate(${g.rot}deg)`;
-          let tt = 0; ticIv = setInterval(() => { tt += 120; if(tt < resta - 600 && tt % (120 + Math.floor(tt / 18)) < 120) Sonido.tic(); }, 120);
+          let tt = 0; if(!Sonido.archivo('giro')) ticIv = setInterval(() => { tt += 120; if(tt < resta - 600 && tt % (120 + Math.floor(tt / 18)) < 120) Sonido.tic(); }, 120);
           clearTimeout(tFin); tFin = setTimeout(() => { clearInterval(ticIv); res.innerHTML = `<div class="sobre">Resultado</div><div class="n">${esc(g.ganador)}</div>`; Sonido.impacto(); const r = res.getBoundingClientRect(), es = $('#escenario').getBoundingClientRect(), k = es.width / 1920; confeti(el, (r.left - es.left + 250) / k, (r.top - es.top + 120) / k, 30); }, resta);
         }
       } else if(!g){ idGiro = null; res.innerHTML = ''; giro.style.transition = 'none'; giro.style.transform = 'rotate(0deg)'; }
@@ -836,7 +852,8 @@ function cambiar(d){
     requestAnimationFrame(() => nueva.el.classList.add('on'));
     Esc.actual = nueva; Esc.def = def; Esc.fondo = !!fondo; Esc.clave = d.clave || null; Esc.tipo = d.tipo;
     $('#fondo').classList.toggle('on', !!fondo);
-    FX.ajustar(def.particulas);
+    FX.ajustar(def.particulas); pintarFondo(d.tipo);
+    Sonido.musica(d.tipo === 'inicio' ? 'musInicio' : d.tipo === 'creditos' ? 'musCreditos' : null);
   };
   if(conCortina){
     Esc.ocupado = true; const c = $('#cortina'); c.classList.remove('corre'); void c.offsetWidth; c.classList.add('corre');
@@ -844,13 +861,15 @@ function cambiar(d){
     setTimeout(() => { c.classList.remove('corre'); Esc.ocupado = false; if(Esc.pendiente){ const p = Esc.pendiente; Esc.pendiente = null; cambiar(p); } }, 1150);
   } else montar();
 }
+// Fondo propio de la escena si lo hay; si no, el general
+function pintarFondo(t){ const u = { pausa:AJ.fondoPausa, globos:AJ.fondoGlobos, ruleta:AJ.fondoRuleta }[t] || AJ.fondo; $('#fondo .imagen').style.backgroundImage = u ? `url('${u.replace(/'/g, '%27')}')` : 'none'; }
 let avisoT = 0;
 function aviso(t){ const a = $('#aviso'); a.textContent = t; a.style.display = 'block'; clearTimeout(avisoT); avisoT = setTimeout(() => a.style.display = 'none', 8000); }
 
 /* ---------- Arranque ---------- */
 DB.iniciar();
 let primeraEscena = true;
-DB.on('pub/aj', a => { AJ = Object.assign(AJ, a || {}); AJ.sfx = AJ.sfx || {}; $('#fondo .imagen').style.backgroundImage = AJ.fondo ? `url('${AJ.fondo.replace(/'/g, '%27')}')` : 'none'; if(Esc.def) FX.ajustar(Esc.def.particulas); });
+DB.on('pub/aj', a => { AJ = Object.assign(AJ, a || {}); AJ.sfx = AJ.sfx || {}; pintarFondo(Esc.tipo); if(Esc.def) FX.ajustar(Esc.def.particulas); });
 DB.on('pub/escena', d => {
   if(primeraEscena){ primeraEscena = false; if(d) d = Object.assign({}, d, { sinCortina:true }); }
   cambiar(d);
